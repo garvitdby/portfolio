@@ -1,0 +1,71 @@
+---
+import { profile } from '../data/profile';
+import { PORTRAIT_SIZES, type getPortrait } from '../lib/portrait';
+import RecruiterPanel from './RecruiterPanel.astro';
+
+interface Props {
+  portrait: Awaited<ReturnType<typeof getPortrait>>;
+}
+const { portrait } = Astro.props;
+
+// Colour the "AI" in the headline; fall back to plain text if the wording changes.
+const parts = profile.headline.split('AI');
+const socials = [
+  { href: profile.links.linkedin, label: 'LinkedIn' },
+  { href: profile.links.github, label: 'GitHub' },
+  { href: profile.links.x, label: 'X' },
+];
+---
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="copy">
+      <h1 class="name">{profile.name}</h1>
+      <p class="headline">
+        {parts.length === 2 ? <>{parts[0]}<span class="accent">AI</span>{parts[1]}</> : profile.headline}
+      </p>
+      <p class="lede">{profile.supportingLine}</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="#projects">View projects</a>
+        <a class="btn" href={profile.resumePdf}>Resume (PDF)</a>
+      </div>
+      <ul class="social">
+        {socials.map((s) => <li><a href={s.href} rel="me">{s.label}</a></li>)}
+      </ul>
+      <RecruiterPanel />
+    </div>
+    <div class="portrait">
+      <img
+        src={portrait.src}
+        srcset={portrait.srcSet.attribute}
+        sizes={PORTRAIT_SIZES}
+        width="960"
+        height="960"
+        alt={`Portrait of ${profile.name}`}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(2.5rem, 7vw, 5.5rem); }
+  .hero::before { content: ''; position: absolute; z-index: -1; top: -20%; right: -10%; width: 60rem; height: 40rem; background: radial-gradient(closest-side, var(--accent-soft), transparent); pointer-events: none; }
+  .hero-grid { display: grid; gap: 2.5rem; align-items: center; }
+  .name { font-size: clamp(2.5rem, 7vw, 4.5rem); font-weight: 800; letter-spacing: -0.035em; margin-bottom: 0.25em; }
+  .headline { font-size: clamp(1.25rem, 2.6vw, 1.75rem); font-weight: 600; margin-bottom: 0.5rem; }
+  .accent { color: var(--accent); }
+  .lede { color: var(--muted); font-size: 1.125rem; margin-bottom: 1.75rem; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .social { display: flex; gap: 1.25rem; list-style: none; padding: 0; margin: 0 0 1.75rem; }
+  .social a { color: var(--muted); text-decoration: none; font-weight: 500; }
+  .social a:hover { color: var(--accent); }
+  .portrait { position: relative; justify-self: center; width: 15rem; max-width: 70vw; order: -1; }
+  .portrait::before { content: ''; position: absolute; inset: 0; transform: translate(0.9rem, 0.9rem); border: 2px solid var(--accent); border-radius: 1.75rem; opacity: 0.5; }
+  .portrait img { position: relative; width: 100%; border-radius: 1.75rem; background: var(--surface-2); box-shadow: 0 24px 60px -20px color-mix(in srgb, var(--accent) 45%, transparent); }
+  @media (min-width: 56rem) {
+    .hero-grid { grid-template-columns: 1.15fr 0.85fr; gap: 4rem; }
+    .portrait { width: 26rem; order: 0; }
+  }
+</style>

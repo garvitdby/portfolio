@@ -1,0 +1,52 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { profile } from '../data/profile';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${profile.name} · ${profile.headline}`,
+  description = `${profile.name}, ${profile.headline}. ${profile.supportingLine}.`,
+} = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link btn btn-sm" href="#main">Skip to content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <script is:inline>
+      // Copy buttons stay hidden without JS; the mailto link next to them still works.
+      document.querySelectorAll('[data-copy]').forEach((b) => (b.hidden = false));
+      document.addEventListener('click', async (e) => {
+        const btn = e.target instanceof Element && e.target.closest('[data-copy]');
+        if (!btn) return;
+        const label = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          btn.textContent = 'Copied';
+        } catch {
+          if (btn.dataset.fallback) return void (location.href = btn.dataset.fallback);
+          btn.textContent = 'Press Ctrl+C';
+        }
+        setTimeout(() => (btn.textContent = label), 2000);
+      });
+    </script>
+  </body>
+</html>

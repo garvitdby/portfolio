@@ -1,0 +1,32 @@
+---
+import { experience } from '../data/experience';
+import { formatMonth } from '../lib/format';
+---
+<ol class="timeline" role="list">
+  {experience.map((e) => (
+    <li>
+      <p class="when">
+        <time datetime={e.start}>{formatMonth(e.start)}</time> – <time datetime={e.end}>{formatMonth(e.end)}</time> · {e.location}
+      </p>
+      <h3>{e.role}</h3>
+      <p class="org">{e.org}</p>
+      <ul class="highlights">
+        {e.highlights.map((h) => <li>{h}</li>)}
+      </ul>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .timeline { position: relative; list-style: none; padding: 0; margin: 0; }
+  .timeline::before { content: ''; position: absolute; left: 0.4rem; top: 0.5rem; bottom: 0.5rem; width: 2px; background: linear-gradient(var(--accent), var(--border)); }
+  .timeline > li { position: relative; padding-left: 2.25rem; }
+  .timeline > li + li { margin-top: 2.5rem; }
+  .timeline > li::before { content: ''; position: absolute; left: 0; top: 0.3rem; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--bg); border: 3px solid var(--accent); }
+  .when { margin: 0 0 0.35rem; font: 600 0.8rem/1.4 var(--font-mono); color: var(--accent); }
+  h3 { font-size: 1.2rem; margin-bottom: 0.15rem; }
+  .org { color: var(--muted); margin-bottom: 0.75rem; }
+  .highlights { max-width: 62rem; padding-left: 1.1rem; margin: 0; font-size: 0.95rem; }
+  .highlights li + li { margin-top: 0.4rem; }
+  .highlights li::marker { color: var(--accent); }
+</style>

@@ -1,0 +1,23 @@
+---
+import type { Status } from '../data/projects';
+
+interface Props {
+  status: Status;
+}
+const { status } = Astro.props;
+const tone = { Live: 'live', 'In development': 'dev', 'Code only': 'code' }[status];
+---
+<span class:list={['badge', tone]}><span class="dot" aria-hidden="true"></span>{status}</span>
+
+<style>
+  .badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.65rem; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); font: 600 0.75rem/1 var(--font-mono); letter-spacing: 0.04em; white-space: nowrap; }
+  .live { color: var(--live); background: color-mix(in srgb, var(--live) 10%, transparent); }
+  .dev { color: var(--dev); background: color-mix(in srgb, var(--dev) 10%, transparent); }
+  .code { color: var(--muted); }
+  .dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: currentColor; }
+  .live .dot { animation: pulse 2s ease-out infinite; }
+  @keyframes pulse {
+    from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 60%, transparent); }
+    to { box-shadow: 0 0 0 0.5rem transparent; }
+  }
+</style>

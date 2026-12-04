@@ -1,0 +1,35 @@
+---
+import { profile } from '../data/profile';
+
+const year = new Date().getFullYear();
+const socials = [
+  { href: profile.links.linkedin, label: 'LinkedIn' },
+  { href: profile.links.x, label: 'X' },
+  { href: profile.links.github, label: 'GitHub' },
+];
+---
+<footer class="site-footer">
+  <div class="container">
+    <p class="eyebrow">Contact</p>
+    <h2 class="title">Get in touch</h2>
+    <div class="email-row">
+      <a class="email" href={`mailto:${profile.email}`}>{profile.email}</a>
+      <button class="btn btn-sm" type="button" data-copy={profile.email} data-fallback={`mailto:${profile.email}`} aria-live="polite" hidden>Copy</button>
+    </div>
+    <ul class="social">
+      {socials.map((s) => <li><a href={s.href} rel="me">{s.label}</a></li>)}
+    </ul>
+    <p class="fine">© {year} {profile.name}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 1px solid var(--border); padding-block: clamp(3rem, 7vw, 5rem) 2rem; background: linear-gradient(to bottom, var(--bg), var(--accent-soft)); }
+  .title { font-size: clamp(1.75rem, 3.5vw, 2.5rem); }
+  .email-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .email { font-size: clamp(1.1rem, 2.5vw, 1.35rem); font-weight: 600; }
+  .social { display: flex; gap: 1.25rem; list-style: none; padding: 0; margin: 0 0 2.5rem; }
+  .social a { color: var(--muted); text-decoration: none; }
+  .social a:hover { color: var(--text); }
+  .fine { color: var(--muted); font-size: 0.875rem; margin: 0; }
+</style>

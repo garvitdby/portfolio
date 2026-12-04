@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { profile } from '../data/profile';
+import { projects, type Status } from '../data/projects';
+
+const order: Status[] = ['Live', 'In development', 'Code only'];
+const groups = order
+  .map((status) => ({ status, id: status.toLowerCase().replace(/\s+/g, '-'), items: projects.filter((p) => p.status === status) }))
+  .filter((g) => g.items.length > 0);
+---
+<Base title={`Projects · ${profile.name}`} description={`All projects by ${profile.name}, with status, stack and architecture.`}>
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Projects</p>
+      <h1 class="section-title">All projects</h1>
+      {groups.map((g) => (
+        <section class="group" aria-labelledby={g.id}>
+          <h2 id={g.id} class="group-title">{g.status}</h2>
+          <div class="grid grid-2">
+            {g.items.map((p) => <ProjectCard project={p} />)}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .group { margin-top: 2.75rem; }
+  .group-title { font-size: 1.1rem; color: var(--muted); font-weight: 600; margin-bottom: 1rem; }
+</style>

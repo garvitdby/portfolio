@@ -27,7 +27,11 @@ describe('exported projects', () => {
   });
 
   it('hold back every unconfirmed trade-off in the raw data', () => {
-    expect(unconfirmedTradeoffCount).toBe(18);
-    expect(projects.flatMap((p) => p.architecture.tradeoffs)).toHaveLength(0);
+    expect(unconfirmedTradeoffCount).toBe(0);
+    expect(projects.flatMap((p) => p.architecture.tradeoffs)).toHaveLength(15);
+  });
+
+  it('never publish PaperStocks trade-offs (owner decision)', () => {
+    expect(projects.find((p) => p.slug === 'paperstocks')?.architecture.tradeoffs).toEqual([]);
   });
 });

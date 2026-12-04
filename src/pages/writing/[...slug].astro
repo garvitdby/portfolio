@@ -1,0 +1,64 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPublishedPosts } from '../../lib/writing-content';
+import { formatDate } from '../../lib/format';
+import { profile } from '../../data/profile';
+
+// While writing is hidden this returns [] and no /writing page is built at all.
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  if (posts.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { posts, post: undefined } },
+    ...posts.map((post) => ({ params: { slug: post.id }, props: { posts, post } })),
+  ];
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { posts, post } = Astro.props;
+const Content = post ? (await render(post)).Content : null;
+---
+{post && Content ? (
+  <Base title={`${post.data.title} · ${profile.name}`} description={post.data.summary}>
+    <article class="section container post">
+      <p class="eyebrow"><a href="/writing/">Writing</a></p>
+      <h1>{post.data.title}</h1>
+      <p class="meta"><time datetime={post.data.date}>{formatDate(post.data.date)}</time></p>
+      <div class="prose"><Content /></div>
+    </article>
+  </Base>
+) : (
+  <Base title={`Writing · ${profile.name}`} description={`Writing by ${profile.name}.`}>
+    <section class="section container">
+      <p class="eyebrow">Writing</p>
+      <h1 class="section-title">Writing</h1>
+      <ul class="posts" role="list">
+        {posts.map((p) => (
+          <li class="card">
+            <p class="meta"><time datetime={p.data.date}>{formatDate(p.data.date)}</time></p>
+            <h2><a href={`/writing/${p.id}/`}>{p.data.title}</a></h2>
+            <p>{p.data.summary}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </Base>
+)}
+
+<style>
+  .posts { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; max-width: 48rem; }
+  .posts h2 { font-size: 1.25rem; margin-bottom: 0.4rem; }
+  .posts h2 a { color: var(--text); text-decoration: none; }
+  .posts h2 a:hover { color: var(--accent); }
+  .posts p:last-child { margin: 0; color: var(--muted); }
+  .meta { font: 600 0.8rem/1.4 var(--font-mono); color: var(--accent); margin-bottom: 0.4rem; }
+  .post { max-width: 46rem; }
+  .post h1 { font-size: clamp(2rem, 5vw, 3rem); }
+  .prose { font-size: 1.0625rem; line-height: 1.75; }
+  .prose :global(h2) { margin-top: 2em; }
+  .prose :global(pre) { overflow-x: auto; padding: 1rem; border-radius: 0.75rem; background: var(--surface-2); border: 1px solid var(--border); }
+  .prose :global(code) { font-family: var(--font-mono); font-size: 0.9em; }
+  .prose :global(img) { border-radius: 0.75rem; }
+</style>

@@ -54,7 +54,7 @@ export const skillGroups: SkillGroup[] = [
     name: 'Web & Backend',
     skills: ['Next.js', 'React', 'Express', 'Prisma', 'Redis', 'BullMQ', 'Socket.IO', 'Docker'],
     evidence: 'PaperStocks',
-    tradeoffRefs: [{ project: 'paperstocks', choice: 'Order matching inside the API process' }],
+    tradeoffRefs: [],
   },
   {
     name: 'Tools & APIs',

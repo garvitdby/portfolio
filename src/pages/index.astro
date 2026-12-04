@@ -1,13 +1,74 @@
 ---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ExperienceTimeline from '../components/ExperienceTimeline.astro';
+import SkillGroup from '../components/SkillGroup.astro';
+import CertCard from '../components/CertCard.astro';
+import { projects } from '../data/projects';
+import { skillGroups } from '../data/skills';
+import { certifications } from '../data/certifications';
+import { profile } from '../data/profile';
+import { getPortrait, PORTRAIT_SIZES } from '../lib/portrait';
+
+const portrait = await getPortrait();
+const featured = projects.filter((p) => p.featured);
+const edu = profile.education;
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Garvit Dubey</title>
-  </head>
-  <body>
-    <h1>Garvit Dubey</h1>
-  </body>
-</html>
+<Base>
+  <Fragment slot="head">
+    <link rel="preload" as="image" href={portrait.src} imagesrcset={portrait.srcSet.attribute} imagesizes={PORTRAIT_SIZES} fetchpriority="high" />
+  </Fragment>
+  <Hero portrait={portrait} />
+  <section id="projects" class="section">
+    <div class="container">
+      <p class="eyebrow">Projects</p>
+      <h2 class="section-title">Selected work</h2>
+      <div class="grid grid-2">
+        {featured.map((p) => <ProjectCard project={p} />)}
+      </div>
+      <p class="more"><a href="/projects">See all projects →</a></p>
+    </div>
+  </section>
+  <section id="experience" class="section section-alt">
+    <div class="container">
+      <p class="eyebrow">Experience</p>
+      <h2 class="section-title">Work experience</h2>
+      <ExperienceTimeline />
+    </div>
+  </section>
+  <section id="skills" class="section">
+    <div class="container">
+      <p class="eyebrow">Skills</p>
+      <h2 class="section-title">Skills &amp; tools</h2>
+      <div class="grid grid-3">
+        {skillGroups.map((g) => <SkillGroup group={g} />)}
+      </div>
+    </div>
+  </section>
+  <section id="certifications" class="section section-alt">
+    <div class="container">
+      <p class="eyebrow">Certifications</p>
+      <h2 class="section-title">Certificates &amp; courses</h2>
+      <div class="grid grid-3">
+        {certifications.map((c) => <CertCard cert={c} />)}
+      </div>
+    </div>
+  </section>
+  <section id="education" class="section">
+    <div class="container">
+      <p class="eyebrow">Education</p>
+      <article class="card edu">
+        <h2 class="edu-degree">{edu.degree}</h2>
+        <p class="edu-meta">{edu.school} · {edu.location} · {edu.start}–{edu.end}</p>
+      </article>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .more { margin: 2rem 0 0; font-weight: 600; }
+  .edu { max-width: 48rem; }
+  .edu-degree { font-size: 1.2rem; margin-bottom: 0.35rem; }
+  .edu-meta { color: var(--muted); margin: 0; }
+</style>

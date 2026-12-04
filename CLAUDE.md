@@ -14,8 +14,8 @@ Personal portfolio of Garvit Dubey, Applied AI & Data Engineer. Static site firs
 ## Commands
 - Dev: `npm run dev` (not run yet)
 - Build: `npm run build` (astro build + pagefind), verified
-- Preview: `npm run preview` (not run yet)
-- Test: `npm test` (Vitest), verified. Covers trade-off and skill-reference rules today; data-schema and PDF/asset link checks still to add.
+- Preview: `npm run preview`, verified
+- Test: `npm test` (Vitest), verified. Covers trade-off and skill-reference rules, date formatting, and writing visibility; data-schema and PDF/asset link checks still to add.
 - Type check: `npx astro check`, verified
 - Chat API dev (post-launch, not built yet): `cd chat-api && uv run pywrangler dev`
 
@@ -24,9 +24,16 @@ Personal portfolio of Garvit Dubey, Applied AI & Data Engineer. Static site firs
 - `src/components/`, `src/pages/` (`index`, `projects`, `resume.json.ts`)
 - `src/assets/`: optimized images (portrait, avatar)
 - `public/`: `certificates/*.pdf`, `resume/`, `llms.txt`, `robots.txt`
+- `tests/`: Vitest (`*.test.ts`)
 - `src/content/writing/`: hidden until `SHOW_WRITING=true`
 - `chat-api/`: Python Worker (post-launch)
 - `_staging/`: raw local files, gitignored, never commit
+
+## Git
+- Repo: github.com/garvitdby/portfolio. Private until step 7; made public before deploy, with owner OK.
+- Default branch: `main`. Never push without asking.
+- No Claude co-author or "Generated with Claude Code" lines in commits or PRs.
+- Never commit `_staging/` or `NOTES.md` (both gitignored).
 
 ## Site rules
 - Honest positioning: never overstate status (Live / In development / Code only).
