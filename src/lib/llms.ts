@@ -13,7 +13,15 @@ import { formatDate, formatMonth } from './format';
 
 const SITE = 'https://garvitdubey.me';
 
-export function llmsTxt(): string {
+/** A published post, as the llms.txt page passes it in (empty while Writing is hidden). */
+export interface PostSummary {
+  slug: string;
+  title: string;
+  summary: string;
+  date: string;
+}
+
+export function llmsTxt(posts: readonly PostSummary[] = []): string {
   const project = (p: (typeof projects)[number]) => {
     const extra = p.links.live ? ` Live site: ${p.links.live}` : p.links.repo ? ` Code: ${p.links.repo}` : '';
     return `- [${p.name}](${SITE}/projects/${p.slug}/): ${p.tagline} Status: ${p.status}.${extra}`;
@@ -47,6 +55,9 @@ export function llmsTxt(): string {
     '',
     ...skillGroups.map((g) => `- ${g.name}: ${g.skills.join(', ')}`),
     '',
+    ...(posts.length
+      ? ['## Writing', '', ...posts.map((w) => `- [${w.title}](${SITE}/writing/${w.slug}/): ${w.summary} Published ${formatDate(w.date)}.`), '']
+      : []),
     '## Links',
     '',
     `- [About](${SITE}/about/): background, experience, certifications and education`,

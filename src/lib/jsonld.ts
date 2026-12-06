@@ -53,6 +53,21 @@ export function projectLd(p: Project): Ld {
   return { '@type': 'CreativeWork', ...base, url: page };
 }
 
+/** A Writing post, written by the owner. `image` is the built URL of its thumbnail. */
+export function postLd(post: { slug: string; title: string; summary: string; date: string; image: string }): Ld {
+  const page = `${SITE}/writing/${post.slug}/`;
+  return {
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.summary,
+    datePublished: post.date,
+    image: new URL(post.image, SITE).href,
+    author: personRef,
+    url: page,
+    mainEntityOfPage: page,
+  };
+}
+
 /** One JSON-LD document. `<` is escaped so the text can never close the surrounding script tag. */
 export function ldJson(...items: Ld[]): string {
   const doc = items.length === 1 ? { '@context': 'https://schema.org', ...items[0] } : { '@context': 'https://schema.org', '@graph': items };

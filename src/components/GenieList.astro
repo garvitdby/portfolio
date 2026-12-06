@@ -3,17 +3,25 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '../lib/format';
 import { readingTime } from '../lib/reading-time';
+import SuperResolutionScene from './scenes/SuperResolutionScene.astro';
 
 interface Props {
   posts: CollectionEntry<'writing'>[];
 }
 const { posts } = Astro.props;
+// Animated card art per post, like the project cards. A post without one shows its thumbnail.
+const scenes: Record<string, any> = { 'image-super-resolution': SuperResolutionScene };
 ---
 <ol class="genie" data-genie-list>
   {posts.map((p) => (
     <li class="entry" data-genie>
       <a href={`/writing/${p.id}/`}>
-        <Image class="thumb" src={p.data.thumbnail} alt={p.data.thumbnailAlt} widths={[320, 560, 800]} sizes="(min-width: 48rem) 18rem, 100vw" />
+        {(() => {
+          const Scene = scenes[p.id];
+          return Scene
+            ? <div class="thumb scene" data-scene><Scene /></div>
+            : <Image class="thumb" src={p.data.thumbnail} alt={p.data.thumbnailAlt} widths={[320, 560, 800]} sizes="(min-width: 48rem) 18rem, 100vw" />;
+        })()}
         <div class="text">
           <p class="mono meta">
             <time datetime={p.data.date}>{formatDate(p.data.date)}</time>
@@ -37,6 +45,10 @@ const { posts } = Astro.props;
   .entry a:hover { border-color: var(--ink); }
   .entry a:hover .arrow { transform: translateX(4px); }
   .thumb { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: calc(var(--radius) - 0.4rem); background: var(--s2); }
+  .scene { display: grid; place-items: center; overflow: hidden; }
+  .scene :global(.scene-svg) { display: block; width: 100%; height: 100%; }
+  /* Scenes only play while on screen (src/scripts/scenes.ts). */
+  .scene:not(:global(.is-playing)) :global(*) { animation-play-state: paused !important; }
   .meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.6rem; }
   h2 { font-size: clamp(1.3rem, 2.4vw, 1.75rem); line-height: 1.2; margin: 0 0 0.5rem; color: var(--ink); }
   .summary { margin: 0; color: var(--body); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -48,5 +60,7 @@ const { posts } = Astro.props;
 
 <script>
   import { initGenie } from '../scripts/genie';
+  import { initScenes } from '../scripts/scenes';
   document.querySelectorAll<HTMLElement>('[data-genie-list]').forEach(initGenie);
+  initScenes();
 </script>

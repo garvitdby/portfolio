@@ -8,6 +8,8 @@ import { getPublishedPosts } from '../../lib/writing-content';
 import { formatDate } from '../../lib/format';
 import { readingTime } from '../../lib/reading-time';
 import { profile } from '../../data/profile';
+import { getImage } from 'astro:assets';
+import { ldJson, postLd } from '../../lib/jsonld';
 
 // While writing is hidden this returns [] and no /writing page is built at all.
 export async function getStaticPaths() {
@@ -22,9 +24,13 @@ export async function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { posts, post } = Astro.props;
 const Content = post ? (await render(post)).Content : null;
+const ld = post
+  ? ldJson(postLd({ slug: post.id, title: post.data.title, summary: post.data.summary, date: post.data.date, image: (await getImage({ src: post.data.thumbnail, width: 1200, format: 'png' })).src }))
+  : null;
 ---
 {post && Content ? (
   <Base title={`${post.data.title} · ${profile.name}`} description={post.data.summary}>
+    <script slot="head" type="application/ld+json" set:html={ld} />
     <article class="section post">
       <div class="container narrow">
         <a class="back mono" href="/writing/">← All writing</a>
@@ -62,5 +68,12 @@ const Content = post ? (await render(post)).Content : null;
   .prose :global(h2) { margin-top: 2em; }
   .prose :global(pre) { overflow-x: auto; padding: 1rem; border-radius: 0.75rem; background: var(--s2); border: 1px solid var(--line); }
   .prose :global(code) { font-family: var(--font-mono); font-size: 0.9em; }
-  .prose :global(img) { border-radius: 0.75rem; }
+  .prose :global(img) { display: block; width: 100%; max-width: 22rem; height: auto; margin-inline: auto; border-radius: 0.75rem; }
+  .prose :global(.credit) { margin-top: 0.5rem; text-align: center; font-size: 0.8rem; color: var(--muted); }
+  .prose :global(.credit a) { color: inherit; }
+  /* Tables scroll sideways on narrow screens instead of squeezing the columns. */
+  .prose :global(table) { display: block; overflow-x: auto; width: 100%; margin-block: 1.5rem; border-collapse: collapse; font-size: 0.9rem; line-height: 1.5; }
+  .prose :global(th), .prose :global(td) { min-width: 9rem; padding: 0.6rem 0.75rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .prose :global(th) { background: var(--s2); color: var(--ink); font-weight: 600; }
+  .prose :global(td:first-child) { color: var(--ink); font-weight: 500; }
 </style>

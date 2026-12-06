@@ -33,4 +33,11 @@ describe('llms.txt', () => {
     }
     expect(text).not.toContain('github.com/omrawat23');
   });
+  it('lists Writing only when posts are passed in', () => {
+    expect(text).not.toContain('## Writing');
+    const withPost = llmsTxt([{ slug: 'image-super-resolution', title: 'T', summary: 'S.', date: '2024-05-16' }]);
+    expect(withPost).toContain('## Writing');
+    expect(withPost).toContain('- [T](https://garvitdubey.me/writing/image-super-resolution/): S. Published May 16, 2024.');
+    expect(withPost).not.toContain(';');
+  });
 });

@@ -1,0 +1,100 @@
+---
+// One small picture upscaled three ways: blocky pixels (nearest), a soft blur (bilinear), then a sharp result (GAN).
+// A scan line sweeps across at each change. Opacity and transform only. With reduced motion it rests on the sharp frame.
+const DUR = 7;
+const X = 20, Y = 20, W = 360, H = 176; // picture frame
+const COLS = 18, ROWS = 9;
+const sun = { x: 200, y: 86, r: 44 };
+const hill = (x: number, base: number, amp: number, phase: number) => base + amp * Math.sin(((x - X) / W) * Math.PI * 2.4 + phase);
+const hills = [
+  { base: 132, amp: 9, phase: 0.4, fill: '#0f1a3d' },
+  { base: 154, amp: 7, phase: 2.1, fill: '#0a1029' },
+];
+
+// Colour of the picture at a point, used to fill the low-resolution blocks.
+const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * Math.min(1, Math.max(0, t))));
+const hex = (c: number[]) => `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+const colourAt = (x: number, y: number) => {
+  for (let i = hills.length - 1; i >= 0; i--) if (y > hill(x, hills[i].base, hills[i].amp, hills[i].phase)) return hills[i].fill;
+  const d = Math.hypot(x - sun.x + 10, y - sun.y + 10) / (sun.r * 1.3);
+  if (Math.hypot(x - sun.x, y - sun.y) < sun.r) return hex(d < 0.5 ? mix([255, 208, 138], [255, 122, 47], d / 0.5) : mix([255, 122, 47], [194, 65, 12], (d - 0.5) / 0.5));
+  return hex(mix([29, 42, 92], [61, 107, 255], (y - Y) / H));
+};
+const cw = W / COLS, ch = H / ROWS;
+const blocks = Array.from({ length: COLS * ROWS }, (_, i) => {
+  const c = i % COLS, r = Math.floor(i / COLS);
+  return { x: X + c * cw, y: Y + r * ch, fill: colourAt(X + (c + 0.5) * cw, Y + (r + 0.5) * ch) };
+});
+const hillPath = (h: (typeof hills)[number]) => {
+  const pts = Array.from({ length: 37 }, (_, i) => X + (i * W) / 36).map((x) => `${x.toFixed(1)} ${hill(x, h.base, h.amp, h.phase).toFixed(1)}`);
+  return `M${pts.join(' L')} V${Y + H} H${X} Z`;
+};
+const labels = ['NEAREST', 'BILINEAR', 'GAN'];
+---
+<svg class="scene-svg" viewBox="0 0 400 250" role="img" aria-label="Animation: a small picture of a sun over hills is upscaled three ways, first as blocky pixels, then as a soft blur, then as a sharp image.">
+  <defs>
+    <clipPath id="sr-clip"><rect x={X} y={Y} width={W} height={H} rx="10" /></clipPath>
+    <linearGradient id="sr-sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1d2a5c" /><stop offset="1" stop-color="#3d6bff" /></linearGradient>
+    <radialGradient id="sr-sun" cx="0.4" cy="0.38" r="0.65"><stop offset="0" stop-color="#ffd08a" /><stop offset="0.5" stop-color="#ff7a2f" /><stop offset="1" stop-color="#c2410c" /></radialGradient>
+    <filter id="sr-blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="7" /></filter>
+    <linearGradient id="sr-scan" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.55" />
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#sr-clip)">
+    <g class="layer px">{blocks.map((b) => <rect x={b.x.toFixed(1)} y={b.y.toFixed(1)} width={(cw + 0.4).toFixed(1)} height={(ch + 0.4).toFixed(1)} fill={b.fill} />)}</g>
+    <g class="layer soft" style={`--dur:${DUR}s`}>
+      <g filter="url(#sr-blur)">
+        <rect x={X - 10} y={Y - 10} width={W + 20} height={H + 20} fill="url(#sr-sky)" />
+        <circle cx={sun.x} cy={sun.y} r={sun.r} fill="url(#sr-sun)" />
+        {hills.map((h) => <path d={hillPath(h)} fill={h.fill} />)}
+      </g>
+    </g>
+    <g class="layer sharp" style={`--dur:${DUR}s`}>
+      <rect x={X} y={Y} width={W} height={H} fill="url(#sr-sky)" />
+      <circle cx={sun.x} cy={sun.y} r={sun.r} fill="url(#sr-sun)" />
+      {hills.map((h) => <path d={hillPath(h)} fill={h.fill} />)}
+    </g>
+    <rect class="scan" x={X - 40} y={Y} width="40" height={H} fill="url(#sr-scan)" style={`--dur:${DUR}s`} />
+  </g>
+  <rect class="frame" x={X} y={Y} width={W} height={H} rx="10" />
+  <text class="res" x={X + 12} y={Y + 18}>18 × 9 PX → HR</text>
+  {labels.map((l, i) => (
+    <g class={`tag tag-${i}`} style={`--dur:${DUR}s`}>
+      <circle cx={52 + i * 128} cy="223" r="3.5" />
+      <text x={62 + i * 128} y="227">{l}</text>
+    </g>
+  ))}
+</svg>
+
+<style>
+  .frame { fill: none; stroke: var(--line); }
+  .res { font: 600 10px var(--font-mono); fill: #ffffff; opacity: 0.75; letter-spacing: 0.08em; }
+  /* Resting state (no animation, reduced motion): the sharp picture with GAN highlighted. */
+  .soft, .sharp { opacity: 1; }
+  .soft { animation: soft var(--dur) var(--ease-out) infinite; }
+  .sharp { animation: sharp var(--dur) var(--ease-out) infinite; }
+  @keyframes soft { 0%, 28% { opacity: 0; } 34%, 94% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes sharp { 0%, 58% { opacity: 0; } 64%, 94% { opacity: 1; } 100% { opacity: 0; } }
+  .scan { opacity: 0; animation: scan var(--dur) linear infinite; }
+  @keyframes scan {
+    0%, 25% { opacity: 0; transform: translateX(0); }
+    26% { opacity: 1; transform: translateX(0); }
+    34% { opacity: 1; transform: translateX(400px); }
+    35%, 55% { opacity: 0; transform: translateX(0); }
+    56% { opacity: 1; transform: translateX(0); }
+    64% { opacity: 1; transform: translateX(400px); }
+    65%, 100% { opacity: 0; transform: translateX(400px); }
+  }
+  .tag text { font: 600 11.5px var(--font-mono); fill: var(--body); letter-spacing: 0.08em; }
+  .tag circle { fill: var(--accent-fill); }
+  .tag { opacity: 0.35; }
+  .tag-2 { opacity: 1; }
+  .tag-0 { animation: tag0 var(--dur) linear infinite; }
+  .tag-1 { animation: tag1 var(--dur) linear infinite; }
+  .tag-2 { animation: tag2 var(--dur) linear infinite; }
+  @keyframes tag0 { 0%, 30% { opacity: 1; } 32%, 98% { opacity: 0.35; } 100% { opacity: 1; } }
+  @keyframes tag1 { 0%, 30% { opacity: 0.35; } 32%, 60% { opacity: 1; } 62%, 100% { opacity: 0.35; } }
+  @keyframes tag2 { 0%, 60% { opacity: 0.35; } 62%, 96% { opacity: 1; } 100% { opacity: 0.35; } }
+</style>

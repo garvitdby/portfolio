@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { profile } from '../src/data/profile';
 import { projects } from '../src/data/projects';
-import { ldJson, personLd, projectLd, websiteLd } from '../src/lib/jsonld';
+import { ldJson, personLd, postLd, projectLd, websiteLd } from '../src/lib/jsonld';
 
 const all = () => ldJson(personLd(), websiteLd(), ...projects.map(projectLd));
 
@@ -36,6 +36,11 @@ describe('JSON-LD', () => {
     expect(text).not.toContain('<');
     expect(JSON.parse(text).name).toBe('</script><b>');
     expect(JSON.parse(ldJson(personLd(), websiteLd()))['@graph']).toHaveLength(2);
+  });
+  it('describes a Writing post as a BlogPosting by the owner', () => {
+    const ld = postLd({ slug: 'image-super-resolution', title: 'T', summary: 'S', date: '2024-05-16', image: '/_astro/x.png' });
+    expect(ld).toMatchObject({ '@type': 'BlogPosting', headline: 'T', datePublished: '2024-05-16', image: 'https://garvitdubey.me/_astro/x.png', url: 'https://garvitdubey.me/writing/image-super-resolution/' });
+    expect((ld.author as { name: string }).name).toBe(profile.name);
   });
   it('has no ";" in any text', () => {
     expect(all()).not.toContain(';');
