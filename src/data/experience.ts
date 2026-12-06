@@ -12,7 +12,7 @@ export const experience: Experience[] = [
   {
     role: 'Funding & Technology Intern',
     org: 'Startup India, DPIIT, Ministry of Commerce & Industry, Govt. of India',
-    location: 'Gurugram, India',
+    location: 'New Delhi, India',
     start: '2026-01',
     end: '2026-08',
     highlights: [

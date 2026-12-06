@@ -89,6 +89,20 @@ describe('no phone number in site data (CLAUDE.md)', () => {
   });
 });
 
+describe('CBI/NCB/I4C training stays off the site (resume PDF only, CLAUDE.md)', () => {
+  it('is not mentioned anywhere in src/ or in public/ text files', () => {
+    const banned = /\b(CBI|NCB|I4C)\b|Central Bureau|Narcotics/i;
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
+      );
+    const text = /\.(ts|astro|md|mdx|css|json|txt|svg|html)$|_headers$/;
+    const files = [...walk(join(root, 'src')), ...walk(join(root, 'public'))].filter((f) => text.test(f));
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) expect(readFileSync(f, 'utf8'), f).not.toMatch(banned);
+  });
+});
+
 describe('style', () => {
   it('uses no semicolons in site text', () => {
     const text = JSON.stringify({ profile, projects, experience, certifications, skillGroups });
