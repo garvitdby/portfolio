@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { profile } from '../src/data/profile';
+import { projects } from '../src/data/projects';
+import { ldJson, personLd, projectLd, websiteLd } from '../src/lib/jsonld';
+
+const all = () => ldJson(personLd(), websiteLd(), ...projects.map(projectLd));
+
+describe('JSON-LD', () => {
+  it('describes the owner with their profiles and no phone number', () => {
+    const p = personLd();
+    expect(p['@type']).toBe('Person');
+    expect(p.name).toBe(profile.name);
+    expect(p.sameAs).toEqual([profile.links.github, profile.links.linkedin, profile.links.x]);
+    expect(p).not.toHaveProperty('telephone');
+    expect(all()).not.toMatch(/\+?91[\s-]?\d{5}|\d{10}/);
+  });
+  it('gives PaperStocks its live link only, never a repo', () => {
+    const ps = projectLd(projects.find((p) => p.slug === 'paperstocks')!);
+    expect(ps['@type']).toBe('WebApplication');
+    expect(ps.url).toBe('https://paperstocks.in');
+    expect(ps).not.toHaveProperty('codeRepository');
+  });
+  it('links a repo only when the project has a public one', () => {
+    for (const p of projects) {
+      const ld = projectLd(p);
+      if (p.links.repo && !p.links.live) expect(ld.codeRepository, p.slug).toBe(p.links.repo);
+      else expect(ld, p.slug).not.toHaveProperty('codeRepository');
+      if (!p.links.repo && !p.links.live) expect(ld['@type'], p.slug).toBe('CreativeWork');
+    }
+  });
+  it('parses as JSON and cannot close its script tag', () => {
+    const text = ldJson({ '@type': 'Thing', name: '</script><b>' });
+    expect(text).not.toContain('<');
+    expect(JSON.parse(text).name).toBe('</script><b>');
+    expect(JSON.parse(ldJson(personLd(), websiteLd()))['@graph']).toHaveLength(2);
+  });
+  it('has no ";" in any text', () => {
+    expect(all()).not.toContain(';');
+  });
+});

@@ -24,7 +24,7 @@ const contacts = [
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('gd-resume-revealed')) document.documentElement.classList.add('veiled');
     } catch { /* storage blocked: no veil */ }
   </script>
-  <div class="veil" data-veil>
+  <div class="veil" data-veil data-pagefind-ignore>
     <canvas aria-hidden="true"></canvas>
     <button class="veil-cta" type="button" data-veil-cta>Click here to reveal the resume</button>
   </div>

@@ -2,6 +2,7 @@
 import { profile } from '../data/profile';
 import { getPublishedPosts } from '../lib/writing-content';
 import { buildNav, isCurrent } from '../lib/nav';
+import Search from './Search.astro';
 
 const nav = buildNav({ hasPosts: (await getPublishedPosts()).length > 0 });
 const path = Astro.url.pathname;
@@ -19,6 +20,9 @@ const socials = [
       <a class="name" href="/">{profile.name}</a>
     </div>
     <div class="actions">
+      <button class="pill search-btn" type="button" aria-label="Search (Ctrl K)" aria-keyshortcuts="Control+K Meta+K /" data-search-open>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+      </button>
       <a class="pill talk" href={`mailto:${profile.email}`}>Let's talk</a>
       <button class="pill pill--ink menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-open>
         <span class="menu-mark" aria-hidden="true"></span>Menu
@@ -26,6 +30,7 @@ const socials = [
     </div>
   </div>
 </header>
+<Search />
 
 <div id="site-menu" class="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
   <canvas class="menu-warp" aria-hidden="true" data-menu-warp></canvas>
@@ -67,6 +72,8 @@ const socials = [
   @keyframes ripple { from { transform: scale(1); opacity: 0.5; } to { transform: scale(3.4); opacity: 0; } }
   .actions { display: flex; gap: 0.5rem; }
   .menu-btn { min-width: 5.5rem; }
+  .search-btn { width: 2.6rem; padding: 0; }
+  .search-btn svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
   .menu-mark { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent-fill); }
   @media (max-width: 30rem) { .talk { display: none; } }
 

@@ -4,6 +4,7 @@ import Hero from '../components/Hero.astro';
 import SelectedWork from '../components/SelectedWork.astro';
 import { projects } from '../data/projects';
 import { getPortrait, PORTRAIT_SIZES } from '../lib/portrait';
+import { ldJson, personLd, websiteLd } from '../lib/jsonld';
 
 const portrait = await getPortrait();
 const featured = projects.filter((p) => p.featured);
@@ -12,6 +13,7 @@ const featured = projects.filter((p) => p.featured);
   <Fragment slot="head">
     <link rel="preload" as="image" href={portrait.src} imagesrcset={portrait.srcSet.attribute} imagesizes={PORTRAIT_SIZES} fetchpriority="high" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/ClashDisplay-Bold.woff2" crossorigin />
+    <script type="application/ld+json" set:html={ldJson(personLd(), websiteLd())} />
   </Fragment>
   <Hero portrait={portrait} />
   <SelectedWork items={featured} />

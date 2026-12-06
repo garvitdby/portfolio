@@ -6,6 +6,7 @@ import { cardVar, tintAt } from '../../lib/tint';
 import ArchitectureDetails from '../../components/ArchitectureDetails.astro';
 import { profile } from '../../data/profile';
 import { projects } from '../../data/projects';
+import { ldJson, projectLd } from '../../lib/jsonld';
 
 export function getStaticPaths() {
   return projects.map((p, index) => ({ params: { slug: p.slug }, props: { index } }));
@@ -17,12 +18,13 @@ const prev = projects[(index - 1 + projects.length) % projects.length];
 const next = projects[(index + 1) % projects.length];
 ---
 <Base title={`${p.name} · ${profile.name}`} description={p.tagline}>
+  <script slot="head" type="application/ld+json" set:html={ldJson(projectLd(p))} />
   <article class="section">
     <div class="container">
-      <a class="back mono" href="/projects">← All projects</a>
+      <a class="back mono" href="/projects" data-pagefind-ignore>← All projects</a>
 
       <header class="head">
-        <div class="meta">
+        <div class="meta" data-pagefind-ignore>
           <span class="mono">{String(index + 1).padStart(2, '0')}</span>
           <span class="mono">{p.category} · {p.year}</span>
           <StatusBadge status={p.status} />

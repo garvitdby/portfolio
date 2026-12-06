@@ -1,0 +1,143 @@
+---
+// Site search panel (Pagefind). Opened by the header button (data-search-open), Ctrl/⌘-K, or "/" when not typing.
+// The Pagefind index is built after `astro build`, and its script loads only when the panel first opens.
+---
+<dialog class="search" aria-label="Search the site" data-search>
+  <div class="field">
+    <svg class="glass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+    <input type="search" placeholder="Search projects, skills, certificates" aria-label="Search the site" autocomplete="off" spellcheck="false" data-search-input />
+    <button class="pill esc mono" type="button" aria-label="Close search" data-search-close>Esc</button>
+  </div>
+  <p class="status mono" aria-live="polite" data-search-status></p>
+  <ul class="results" aria-label="Search results" data-search-results></ul>
+</dialog>
+
+<style>
+  .search { width: min(40rem, calc(100vw - 2rem)); max-height: min(36rem, 80svh); margin: 12svh auto auto; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground); color: var(--ink); overflow: hidden; }
+  .search[open] { display: flex; flex-direction: column; animation: search-in 0.25s var(--ease-out); }
+  .search::backdrop { background: color-mix(in srgb, var(--ground) 60%, transparent); backdrop-filter: blur(6px); }
+  .field { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1rem; border-bottom: 1px solid var(--line); }
+  .glass { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
+  input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: 400 1.1rem/1.4 var(--font-sans); outline: none; }
+  input::-webkit-search-cancel-button { display: none; }
+  .esc { padding: 0.35rem 0.6rem; font-size: 0.75rem; }
+  .status { margin: 0; padding: 0.6rem 1rem 0; color: var(--muted); font-size: 0.8rem; }
+  .status:empty { display: none; }
+  .results { list-style: none; margin: 0; padding: 0.5rem; overflow-y: auto; overscroll-behavior: contain; }
+  .results :global(a) { position: relative; display: block; padding: 0.75rem 0.9rem 0.75rem 1.6rem; border-radius: calc(var(--radius) - 0.5rem); color: var(--ink); text-decoration: none; }
+  .results :global(a:hover), .results :global(a:focus-visible) { background: var(--s1); outline: none; }
+  /* Small orange marker on the active result (orange stays a mark, never text). */
+  .results :global(a:focus-visible)::before, .results :global(a:hover)::before { content: ""; position: absolute; left: 0.7rem; top: 1.2rem; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--accent-fill); }
+  .results :global(.title) { display: block; font: 500 1rem/1.3 var(--font-display); }
+  .results :global(.section) { color: var(--muted); font-weight: 400; }
+  .results :global(.excerpt) { display: block; margin-top: 0.25rem; color: var(--body); font-size: 0.875rem; line-height: 1.5; }
+  .results :global(mark) { background: var(--accent-soft); color: var(--ink); border-radius: 3px; padding: 0 0.1em; }
+  @keyframes search-in { from { opacity: 0; transform: translateY(-0.5rem) scale(0.98); } }
+  @media (prefers-reduced-motion: reduce) { .search[open] { animation: none; } }
+</style>
+
+<script>
+  import { isSearchShortcut } from '../lib/search-keys';
+
+  interface PagefindResult { url: string; excerpt: string; meta: { title?: string }; sub_results?: { url: string; title: string; excerpt: string }[] }
+  interface Pagefind {
+    options(o: Record<string, unknown>): Promise<void>;
+    init(): Promise<void>;
+    debouncedSearch(q: string, o?: unknown, ms?: number): Promise<{ results: { data(): Promise<PagefindResult> }[] } | null>;
+  }
+
+  const MAX = 8;
+  const dialog = document.querySelector<HTMLDialogElement>('[data-search]')!;
+  const input = dialog.querySelector<HTMLInputElement>('[data-search-input]')!;
+  const status = dialog.querySelector<HTMLElement>('[data-search-status]')!;
+  const list = dialog.querySelector<HTMLUListElement>('[data-search-results]')!;
+  const openers = document.querySelectorAll<HTMLButtonElement>('[data-search-open]');
+  let pagefind: Promise<Pagefind | null> | null = null;
+  let opener: HTMLElement | null = null;
+
+  // Loaded on first open only. In `npm run dev` there is no index, so this resolves to null.
+  function load() {
+    const url = '/pagefind/pagefind.js';
+    pagefind ??= import(/* @vite-ignore */ url)
+      .then(async (pf: Pagefind) => { await pf.options({ excerptLength: 18 }); await pf.init(); return pf; })
+      .catch(() => null);
+    return pagefind;
+  }
+
+  function open() {
+    if (dialog.open) return;
+    opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialog.showModal();
+    window.__lenis?.stop();
+    input.select();
+    load();
+  }
+
+  function render(items: PagefindResult[], query: string) {
+    list.replaceChildren(...items.map((r) => {
+      const sub = r.sub_results?.find((s) => s.url !== r.url && s.title !== r.meta.title);
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = sub?.url ?? r.url;
+      const title = document.createElement('span');
+      title.className = 'title';
+      title.textContent = r.meta.title ?? r.url;
+      if (sub) {
+        const section = document.createElement('span');
+        section.className = 'section';
+        section.textContent = ` · ${sub.title}`;
+        title.append(section);
+      }
+      const excerpt = document.createElement('span');
+      excerpt.className = 'excerpt';
+      excerpt.innerHTML = sub?.excerpt ?? r.excerpt; // Pagefind escapes page text and adds only <mark>
+      a.append(title, excerpt);
+      li.append(a);
+      return li;
+    }));
+    status.textContent = items.length ? `${items.length} result${items.length === 1 ? '' : 's'}` : `Nothing found for “${query}”`;
+  }
+
+  async function search() {
+    const query = input.value.trim();
+    if (!query) { list.replaceChildren(); status.textContent = ''; return; }
+    const pf = await load();
+    if (!pf) { status.textContent = 'Search works after npm run build'; return; }
+    const found = await pf.debouncedSearch(query, {}, 120);
+    if (!found || input.value.trim() !== query) return; // a newer search replaced this one
+    render(await Promise.all(found.results.slice(0, MAX).map((r) => r.data())), query);
+  }
+
+  openers.forEach((b) => b.addEventListener('click', open));
+  dialog.querySelector('[data-search-close]')!.addEventListener('click', () => dialog.close());
+  input.addEventListener('input', search);
+  // A search field clears itself on Esc and keeps the panel open: close it in one press instead.
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); dialog.close(); } });
+  dialog.addEventListener('close', () => {
+    window.__lenis?.start();
+    (opener ?? openers[0])?.focus();
+  });
+  // Click on the dimmed backdrop (the dialog element itself, outside its content) closes it.
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  // Following a result closes the panel (it matters for links to a section on the same page).
+  list.addEventListener('click', (e) => { if (e.target instanceof Element && e.target.closest('a')) dialog.close(); });
+
+  // Up/Down move between the field and the results. Enter on a result follows its link.
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const links = [...list.querySelectorAll('a')];
+    if (!links.length) return;
+    const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+    e.preventDefault();
+    if (e.key === 'ArrowDown') links[Math.min(links.length - 1, i + 1)].focus();
+    else if (i <= 0) input.focus();
+    else links[i - 1].focus();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (dialog.open || !isSearchShortcut(e, e.target as Element | null)) return;
+    if (document.getElementById('site-menu')?.hidden === false) return; // not on top of the open menu
+    e.preventDefault();
+    open();
+  });
+</script>
