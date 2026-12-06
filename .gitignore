@@ -1,5 +1,6 @@
 _staging/
 NOTES.md
+CLAUDE.md
 node_modules/
 dist/
 public/fonts/*.woff2
