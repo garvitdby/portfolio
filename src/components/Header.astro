@@ -81,14 +81,15 @@ const socials = [
   .menu[hidden] { display: none; }
   .menu-inner { position: relative; z-index: 1; min-height: 100svh; display: flex; flex-direction: column; padding-block: 1.1rem 2rem; }
   .menu-top { display: flex; align-items: center; justify-content: space-between; height: 2.4rem; }
-  .menu-list { list-style: none; margin: clamp(2.5rem, 10vh, 6rem) 0 auto; padding: 0; }
+  .menu-list { list-style: none; margin: clamp(1.25rem, 6svh, 6rem) 0 auto; padding: 0; }
   .menu-list li { border-top: 1px solid var(--line); }
   .menu-list li:last-child { border-bottom: 1px solid var(--line); }
-  .menu-list a { display: flex; align-items: baseline; gap: clamp(1rem, 4vw, 3rem); padding-block: clamp(0.6rem, 2vh, 1.1rem); color: var(--ink); text-decoration: none; }
-  .label { font: 500 clamp(2.5rem, 8vw, 5.5rem)/1 var(--font-display); letter-spacing: -0.045em; transition: transform 0.4s var(--ease-out), color 0.25s; }
+  .menu-list a { display: flex; align-items: baseline; gap: clamp(1rem, 4vw, 3rem); padding-block: clamp(0.4rem, 1.4svh, 1.1rem); color: var(--ink); text-decoration: none; }
+  /* Sized by width and height, so all five items and the links below fit one screen without scrolling. */
+  .label { font: 500 clamp(2.25rem, min(8vw, 9svh), 5.5rem)/1 var(--font-display); letter-spacing: -0.045em; transition: transform 0.4s var(--ease-out), color 0.25s; }
   .menu-list a:hover .label, .menu-list a:focus-visible .label { transform: translateX(0.75rem); color: var(--accent-fill); }
   .menu-list a[aria-current='page'] .num { color: var(--ink); }
-  .menu-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; }
+  .menu-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: clamp(1rem, 3svh, 2.5rem); }
   .menu-meta a { color: var(--body); }
   .menu-meta ul { display: flex; gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
 
