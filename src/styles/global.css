@@ -26,7 +26,7 @@
   --muted: #5c616a;
   --line: #d6d1c6;
   --accent-fill: #ff6a2b;
-  --accent: var(--ink); /* text and links: ink, never orange (owner, 2026-12-06). Orange (--accent-fill) is only for small dots and marks. */
+  --accent: var(--ink); /* text and links: ink, never orange (owner, 2026-12-06). Orange (--accent-fill) is only for small dots and marks, and the menu labels on hover (owner, 2026-12-06). */
   /* Soft pastel card tints (light). Text on them stays --ink / --body / --muted, all AA. */
   --tint-sage: #e3ebdf;
   --tint-lilac: #e8e3f0;
