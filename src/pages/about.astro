@@ -74,10 +74,10 @@ const github = profile.links.github.replace(/^https:\/\//, '');
   .orbit { display: block; width: 100%; height: clamp(18rem, 56vw, 28rem); }
   .edu-pos { display: flex; justify-content: center; }
   .edu:global(.is-fly) { height: 420vh; padding-block: 0; }
-  .edu:global(.is-fly) .edu-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .edu:global(.is-fly) .edu-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
   .edu:global(.is-fly) .edu-head { position: relative; z-index: 1; padding-top: 6rem; }
   .edu:global(.is-fly) .orbit { position: absolute; inset: 0; height: 100%; }
-  .edu:global(.is-fly) .edu-pos { position: absolute; left: 50%; bottom: 7vh; width: min(92vw, 40rem); padding: 0; transform: translate(-50%, 0); }
+  .edu:global(.is-fly) .edu-pos { position: absolute; left: 50%; bottom: 7svh; width: min(92vw, 40rem); padding: 0; transform: translate(-50%, 0); }
   .edu:global(.is-fly.is-live) .edu-pos { opacity: 0; visibility: hidden; }
   .edu-card { position: relative; overflow: hidden; width: min(100%, 40rem); max-width: 46rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--line); border-radius: var(--radius); background: var(--card, var(--s1)); transition: transform 0.6s var(--ease-out); will-change: transform; }
   /* 3D tilt towards the mouse with a shine that follows it (src/scripts/tilt.ts). Only transform and opacity animate. */

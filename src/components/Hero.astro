@@ -1,7 +1,6 @@
 ---
 import { profile } from '../data/profile';
 import { PORTRAIT_SIZES, type getPortrait } from '../lib/portrait';
-import RecruiterPanel from './RecruiterPanel.astro';
 
 interface Props {
   portrait: Awaited<ReturnType<typeof getPortrait>>;
@@ -49,6 +48,10 @@ const socials = [
     </h1>
     <script is:inline>matchMedia('(prefers-reduced-motion: reduce)').matches || document.currentScript.previousElementSibling.classList.add('intro');</script>
     <p class="lede glitch" data-text={profile.supportingLine}>{profile.supportingLine}</p>
+    <p class="where">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+      <span>{profile.location}</span>
+    </p>
     <div class="ctas">
       <a class="pill pill--ink" href="#projects">View projects</a>
       <a class="pill" href={profile.resumePdf}>Resume (PDF)</a>
@@ -56,20 +59,21 @@ const socials = [
     <ul class="social">
       {socials.map((s) => <li><a href={s.href} rel="me">{s.label}</a></li>)}
     </ul>
-    <RecruiterPanel />
     <canvas class="build" aria-hidden="true" data-build></canvas>
   </div>
 </section>
 
 <style>
-  .hero { position: relative; padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 7vw, 5rem); overflow-x: clip; }
+  .hero { position: relative; padding-block: clamp(1rem, min(4vw, 4svh), 3rem) clamp(3rem, 7vw, 5rem); overflow-x: clip; }
+  /* Portrait and name also shrink with screen height, so the buttons, socials and location fit the first screen on
+     short laptops (about 650 px tall, e.g. 1366×657 or 150% display scaling). Phones in portrait are limited by width. */
   /* Agents-building backdrop + grain (src/scripts/agent-backdrop.ts). Fades in once it starts, fades out at the bottom. */
   .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease-out); -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); }
   .hero:global(.has-backdrop) .backdrop { opacity: 1; }
   /* Agents rebuilding the portrait and the name in pixel blocks (src/scripts/build-overlay.ts). */
   .build { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
   .stage { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .portrait { position: relative; width: min(72vw, 24rem); aspect-ratio: 920 / 930; }
+  .portrait { position: relative; width: min(72vw, 24rem, 40svh); aspect-ratio: 920 / 930; }
   .portrait img, .portrait canvas { width: 100%; height: 100%; -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent); mask-image: linear-gradient(to bottom, #000 72%, transparent); }
   /* Fine film grain on the portrait only: masked to the cut-out's own shape and the same bottom fade. The texture
      jumps a few px 8 times a second on mouse/trackpad devices (transform only), still elsewhere. */
@@ -83,7 +87,7 @@ const socials = [
   @keyframes grain-shift { 0% { transform: translate(0, 0); } 25% { transform: translate(-4%, 3%); } 50% { transform: translate(3%, -5%); } 75% { transform: translate(-6%, -2%); } }
   /* Maths-symbol hover layer, drawn only around the cursor (src/scripts/glyph-portrait.ts). */
   .portrait canvas { position: absolute; inset: 0; pointer-events: none; }
-  .name { position: relative; margin: -2rem 0 1rem; font: 700 clamp(2.25rem, 12vw, 7rem)/0.95 var(--font-name); letter-spacing: -0.03em; color: var(--ink); }
+  .name { position: relative; margin: -2rem 0 1rem; font: 700 clamp(2.25rem, min(12vw, 12svh), 7rem)/0.95 var(--font-name); letter-spacing: -0.03em; color: var(--ink); }
   .word { display: inline-block; white-space: nowrap; }
   .ch { display: inline-block; }
   /* Intro: hidden until the script places "GD". Failsafe shows the name after 4 s if the script never runs. */
@@ -93,7 +97,11 @@ const socials = [
   .name .ch:global(.is-new) { color: var(--accent-fill); } /* owner: the newest letter of the name intro stays orange */
   @keyframes show { to { opacity: 1; } }
 
-  .lede { position: relative; color: var(--muted); font-size: 1.05rem; margin-bottom: 1.75rem; }
+  .lede { position: relative; color: var(--muted); font-size: 1.05rem; margin-bottom: 0.6rem; }
+  /* Location, right under the tagline (owner, 2026-12-07). Appears with the tagline after the name intro. */
+  .where { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0 0 1.5rem; color: var(--muted); font-size: 0.9rem; }
+  .where svg { flex-shrink: 0; }
+  .name:global(.intro) ~ .where { opacity: 0; animation: show 0s 5.5s forwards; }
   /* Tagline waits for the name, then glitches in, and again on hover. Transform and opacity only. */
   .glitch::before, .glitch::after { content: attr(data-text); content: attr(data-text) / ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; }
   .glitch::before { color: var(--accent-fill); clip-path: inset(0 0 55% 0); }
@@ -108,8 +116,8 @@ const socials = [
   @keyframes glitch-a { 0% { opacity: 1; transform: translateX(-4px); } 25% { transform: translateX(3px); } 50% { transform: translateX(-2px); } 75% { transform: translateX(5px); } 100% { opacity: 0; transform: none; } }
   @keyframes glitch-b { 0% { opacity: 1; transform: translateX(4px); } 25% { transform: translateX(-3px); } 50% { transform: translateX(2px); } 75% { transform: translateX(-5px); } 100% { opacity: 0; transform: none; } }
   .ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-bottom: 1.25rem; }
-  .social { display: flex; gap: 1.25rem; list-style: none; padding: 0; margin: 0 0 1.5rem; }
-  .social a { color: var(--muted); text-decoration: none; font-weight: 500; }
+  .social { display: flex; gap: 1.25rem; list-style: none; padding: 0; margin: 0 0 1.25rem; }
+  .social a { display: inline-block; min-width: 1.5rem; padding-block: 0.25rem; text-align: center; color: var(--muted); text-decoration: none; font-weight: 500; } /* ≥ 24 px tap targets */
 </style>
 
 <script>

@@ -70,16 +70,16 @@ const ruler = '0123456789'.repeat(12);
   .notepad textarea::placeholder { color: var(--muted); }
   .notepad:focus-within { border-color: var(--s3); }
   .pad-bottom { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
-  .pad-bottom input { flex: 1 1 14rem; min-width: 0; font: 400 0.95rem var(--font-type); padding: 0.7rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--ground); color: var(--ink); }
+  .pad-bottom input { flex: 1 1 17rem; min-width: 0; font: 400 0.95rem var(--font-type); padding: 0.7rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--ground); color: var(--ink); }
   .pad-bottom input:focus-visible, .notepad textarea:focus-visible { outline: 2px solid var(--accent-fill); outline-offset: 2px; }
   .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .status { min-height: 1em; margin: 0.75rem 0 0; text-transform: none; }
   .email-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 2rem; }
   .site-footer { border-top: 1px solid var(--line); padding-top: 2rem; overflow: hidden; }
   .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
-  .email { font: 500 1.1rem/1.2 var(--font-display); color: var(--ink); text-decoration: none; }
+  .email { display: inline-block; padding-block: 0.25rem; font: 500 1.1rem/1.2 var(--font-display); color: var(--ink); text-decoration: none; }
   .social { display: flex; gap: 1.25rem; list-style: none; padding: 0; margin: 0; }
-  .social a { color: var(--body); text-decoration: none; }
+  .social a { display: inline-block; min-width: 1.5rem; padding-block: 0.25rem; text-align: center; color: var(--body); text-decoration: none; } /* ≥ 24 px tap targets */
   /* Decorative digits drawn from an attribute, so they are not page text (no contrast audit, not read out). */
   .ruler { white-space: nowrap; overflow: hidden; letter-spacing: 0.6em; font-size: 0.7rem; color: var(--s3); padding-block: 1rem; border-top: 1px solid var(--line); }
   .ruler::before { content: attr(data-digits); }

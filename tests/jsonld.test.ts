@@ -14,6 +14,9 @@ describe('JSON-LD', () => {
     expect(p).not.toHaveProperty('telephone');
     expect(all()).not.toMatch(/\+?91[\s-]?\d{5}|\d{10}/);
   });
+  it('places the owner in Gurugram, India, with no region (owner, 2026-12-07)', () => {
+    expect(personLd().address).toEqual({ '@type': 'PostalAddress', addressLocality: 'Gurugram', addressCountry: 'IN' });
+  });
   it('gives PaperStocks its live link only, never a repo', () => {
     const ps = projectLd(projects.find((p) => p.slug === 'paperstocks')!);
     expect(ps['@type']).toBe('WebApplication');

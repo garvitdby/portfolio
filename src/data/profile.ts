@@ -6,7 +6,7 @@ export const profile = {
     'I build AI and data systems that hold up outside a notebook: real-time computer vision on CPU, graph neural networks for blockchain forensics, and live market-data pipelines. I studied Computer Science and Engineering (Data Science) at The NorthCap University (2021–2025) and I’m based in Gurugram.',
   /** Slug of the project shown as "Building now" on About. */
   buildingNow: 'paperstocks',
-  location: 'Gurugram, Haryana, India',
+  location: 'Gurugram, India',
   email: 'garv.itdby@gmail.com',
   links: {
     linkedin: 'https://www.linkedin.com/in/garvit-dubey',

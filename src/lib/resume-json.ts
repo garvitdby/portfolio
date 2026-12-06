@@ -15,7 +15,7 @@ const SITE = 'https://garvitdubey.me';
 const username = (url: string) => url.replace(/\/+$/, '').split('/').pop() ?? '';
 
 export function resumeJson() {
-  const [city, region] = profile.location.split(',').map((s) => s.trim());
+  const city = profile.location.split(',')[0].trim();
   const [studyType, ...area] = profile.education.degree.split(', ');
   return {
     $schema: 'https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json',
@@ -25,7 +25,7 @@ export function resumeJson() {
       email: profile.email,
       url: `${SITE}/`,
       summary: profile.about,
-      location: { city, region, countryCode: 'IN' },
+      location: { city, countryCode: 'IN' },
       profiles: [
         { network: 'GitHub', username: username(profile.links.github), url: profile.links.github },
         { network: 'LinkedIn', username: username(profile.links.linkedin), url: profile.links.linkedin },

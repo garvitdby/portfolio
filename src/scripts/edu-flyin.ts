@@ -215,11 +215,16 @@ export function initEduFlyin(section: HTMLElement, live: boolean) {
         ctx!.beginPath(); ctx!.arc(px, py + drop, 2.2, 0, Math.PI * 2); ctx!.fill();
         ctx!.globalAlpha = a * st.pin;
         ctx!.font = `600 11px ${mono}`;
+        // The label sits right of the pin, or left of it when it would run off the edge (narrow phones).
+        const flip = px + 16 + ctx!.measureText(label[0].toUpperCase()).width > w - 8;
+        const lx = flip ? px - 16 : px + 16;
+        ctx!.textAlign = flip ? 'right' : 'left';
         ctx!.fillStyle = ink;
-        ctx!.fillText(label[0].toUpperCase(), px + 16, py - 6);
+        ctx!.fillText(label[0].toUpperCase(), lx, py - 6);
         ctx!.font = `400 10px ${mono}`;
         ctx!.fillStyle = muted;
-        ctx!.fillText(label[1].toUpperCase(), px + 16, py + 9);
+        ctx!.fillText(label[1].toUpperCase(), lx, py + 9);
+        ctx!.textAlign = 'left';
       }
     }
     ctx!.globalAlpha = 1;

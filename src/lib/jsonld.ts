@@ -16,13 +16,13 @@ const personRef = { '@type': 'Person', '@id': PERSON_ID, name: profile.name, url
 
 /** The owner: name, role, contact email, city, university, profiles and skills. */
 export function personLd(): Ld {
-  const [locality, region] = profile.location.split(',').map((s) => s.trim());
+  const locality = profile.location.split(',')[0].trim();
   return {
     ...personRef,
     jobTitle: profile.headline,
     description: profile.about,
     email: `mailto:${profile.email}`,
-    address: { '@type': 'PostalAddress', addressLocality: locality, addressRegion: region, addressCountry: 'IN' },
+    address: { '@type': 'PostalAddress', addressLocality: locality, addressCountry: 'IN' },
     alumniOf: { '@type': 'CollegeOrUniversity', name: profile.education.school },
     sameAs: [profile.links.github, profile.links.linkedin, profile.links.x],
     knowsAbout: skillGroups.flatMap((g) => g.skills),

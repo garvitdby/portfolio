@@ -46,7 +46,7 @@ export async function initResumeVeil(veil: HTMLElement) {
     const o = off.getContext('2d')!;
     o.font = `700 ${size}px "Clash Display", system-ui, sans-serif`;
     o.textAlign = 'center'; o.textBaseline = 'middle';
-    o.fillText('Click Here', w / 2, off.height / 2);
+    o.fillText(live ? 'Click Here' : 'Tap Here', w / 2, off.height / 2);
     const data = o.getImageData(0, 0, off.width, off.height).data;
     const stepPx = Math.max(2, Math.round(size / 30));
     const top = sy - off.height / 2;

@@ -19,6 +19,11 @@ describe('resume.json', () => {
     expect(doc.projects).toHaveLength(projects.length);
     for (const s of doc.skills) expect(s.keywords.length, s.name).toBeGreaterThan(0);
   });
+  it('places the owner in Gurugram, India, with no region (owner, 2026-12-07)', () => {
+    expect(profile.location).toBe('Gurugram, India');
+    expect(doc.basics.location).toEqual({ city: 'Gurugram', countryCode: 'IN' });
+    expect(text).not.toMatch(/Haryana/);
+  });
   it('uses ISO dates everywhere', () => {
     const dates = [
       ...doc.work.flatMap((w) => [w.startDate, w.endDate]),

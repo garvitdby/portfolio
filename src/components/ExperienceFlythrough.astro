@@ -54,7 +54,7 @@ import { cardVar, tintAt } from '../lib/tint';
   .xp:global(.is-fly) .scene { position: relative; width: 100%; margin: 0; perspective: 1100px; perspective-origin: 50% 0%; }
   .xp:global(.is-fly) .runway {
     --slot: 560px;
-    --pad: 380px; /* runway below the first card, so the focused card sits mid-screen */
+    --pad: min(380px, 40svh); /* runway below the first card, so the focused card sits mid-screen (less on short screens) */
     position: absolute; left: 50%; bottom: 0; width: min(40rem, 52vw); height: calc(var(--n) * var(--slot) + var(--pad) + 100vh);
     transform-origin: 50% 100%; transform-style: preserve-3d; will-change: transform;
   }
