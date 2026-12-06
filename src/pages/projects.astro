@@ -1,32 +1,154 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import ProjectTile from '../components/ProjectTile.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import ProjectScene from '../components/ProjectScene.astro';
+import { cardVar, tintAt } from '../lib/tint';
 import { profile } from '../data/profile';
-import { projects, type Status } from '../data/projects';
+import { categories, projects } from '../data/projects';
+import { projectHaystack } from '../lib/project-search';
 
-const order: Status[] = ['Live', 'In development', 'Code only'];
-const groups = order
-  .map((status) => ({ status, id: status.toLowerCase().replace(/\s+/g, '-'), items: projects.filter((p) => p.status === status) }))
-  .filter((g) => g.items.length > 0);
+const featured = projects.filter((p) => p.featured);
+const others = projects.filter((p) => !p.featured);
+const counts = categories.map((c) => ({ name: c, n: projects.filter((p) => p.category === c).length })).filter((c) => c.n > 0);
 ---
-<Base title={`Projects · ${profile.name}`} description={`All projects by ${profile.name}, with status, stack and architecture.`}>
-  <section class="section">
+<Base title={`Projects · ${profile.name}`} description={`${projects.length} projects by ${profile.name}: markets, public safety, forensics and data systems.`}>
+  <section class="section" data-projects>
     <div class="container">
-      <p class="eyebrow">Projects</p>
-      <h1 class="section-title">All projects</h1>
-      {groups.map((g) => (
-        <section class="group" aria-labelledby={g.id}>
-          <h2 id={g.id} class="group-title">{g.status}</h2>
-          <div class="grid grid-2">
-            {g.items.map((p) => <ProjectCard project={p} />)}
+      <header class="page-head">
+        <h1 class="display">Projects</h1>
+        <p class="intro">I'm drawn to problems where the data is messy and the stakes are real: markets, public safety, forensic evidence. Getting those right is mostly about patience with the data, not cleverness with the model.</p>
+      </header>
+
+      <div class="controls">
+        <label class="search">
+          <span class="sr-only">Search projects</span>
+          <input type="search" placeholder="Search projects" autocomplete="off" data-search />
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <div class="filters" role="group" aria-label="Filter by category">
+          <button type="button" class="fchip" aria-pressed="true" data-cat="">All <span>{projects.length}</span></button>
+          {counts.map((c) => <button type="button" class="fchip" aria-pressed="false" data-cat={c.name}>{c.name} <span>{c.n}</span></button>)}
+        </div>
+        <p class="mono result" aria-live="polite" data-result>{projects.length} projects</p>
+      </div>
+
+      <section class="group" aria-labelledby="sel-title" data-group>
+        <h2 id="sel-title" class="sub">Selected work</h2>
+        <ol class="tiles">
+          {featured.map((p) => (
+            <li data-item data-category={p.category} data-hay={projectHaystack(p)}><ProjectTile project={p} /></li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="group" aria-labelledby="other-title" data-group>
+        <h2 id="other-title" class="sub">Every other project</h2>
+        <div class="index">
+          <div>
+            <table class="ptable" data-table>
+              <thead><tr><th scope="col">Year</th><th scope="col">Project</th><th scope="col">Category</th><th scope="col">Stack</th></tr></thead>
+              <tbody>
+                {others.map((p) => (
+                  <tr data-item data-slug={p.slug} data-category={p.category} data-hay={projectHaystack(p)}>
+                    <td class="mono">{p.year}</td>
+                    <td><a href={`/projects/${p.slug}`}>{p.name}</a></td>
+                    <td>{p.category}</td>
+                    <td class="mono">{p.stack.slice(0, 3).join(' · ')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="mono hint" aria-hidden="true">↑ ↓ move · Enter opens</p>
           </div>
-        </section>
-      ))}
+          <aside class="preview" aria-label="Project preview">
+            {others.map((p, i) => (
+              <article data-preview={p.slug} hidden={i !== 0}>
+                <div class="pv-scene" style={`--card: ${cardVar(tintAt(projects.indexOf(p)))}`}><ProjectScene slug={p.slug} pipeline={p.architecture.pipeline} /></div>
+                <StatusBadge status={p.status} />
+                <h3>{p.name}</h3>
+                <p>{p.tagline}</p>
+                <dl class="facts mono">
+                  <dt>Category</dt><dd>{p.category}</dd>
+                  <dt>Year</dt><dd>{p.year}</dd>
+                </dl>
+                <ul class="stack">{p.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+                <a class="pill" href={`/projects/${p.slug}`}>Open project →</a>
+              </article>
+            ))}
+          </aside>
+        </div>
+      </section>
+
+      <p class="empty" hidden data-empty>No projects match. Try another word or category.</p>
     </div>
   </section>
 </Base>
 
 <style>
-  .group { margin-top: 2.75rem; }
-  .group-title { font-size: 1.1rem; color: var(--muted); font-weight: 600; margin-bottom: 1rem; }
+  .page-head { max-width: 46rem; margin-bottom: 2.5rem; }
+  .intro { font-size: 1.125rem; color: var(--body); }
+  .controls { display: grid; gap: 1rem; margin-bottom: 3rem; }
+  .search { position: relative; max-width: 28rem; }
+  .search input { width: 100%; font: inherit; padding: 0.8rem 2.75rem 0.8rem 1.1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--s1); color: var(--ink); }
+  .search input:focus-visible { outline: 2px solid var(--accent-fill); outline-offset: 2px; }
+  kbd { position: absolute; right: 0.9rem; top: 50%; transform: translateY(-50%); font: 0.75rem var(--font-mono); padding: 0.1rem 0.45rem; border: 1px solid var(--line); border-radius: 0.35rem; color: var(--muted); }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .fchip { font: 500 0.875rem/1 var(--font-sans); padding: 0.6rem 0.95rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--body); cursor: pointer; }
+  .fchip span { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); margin-left: 0.3rem; }
+  .fchip[aria-pressed='true'] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+  .fchip[aria-pressed='true'] span { color: color-mix(in srgb, var(--ground) 70%, transparent); }
+  .result { margin: 0; }
+  .group { margin-bottom: 4rem; }
+  .group[hidden], [data-item][hidden] { display: none; }
+  .sub { font-size: clamp(1.75rem, 4vw, 2.75rem); margin-bottom: 1.5rem; }
+  .tiles { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; }
+  @media (min-width: 48rem) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+
+  .index { display: grid; gap: 2rem; align-items: start; }
+  /* Card beside the table from 768 px (also on zoomed-in desktop browsers). The card lists the stack, so the
+     table's Stack column only returns at 1024 px. */
+  @media (min-width: 48rem) { .index { grid-template-columns: 1.6fr 1fr; } }
+  @media (min-width: 48rem) and (max-width: 63.99rem) { .ptable th:nth-child(4), .ptable td:nth-child(4) { display: none; } }
+  .ptable { width: 100%; border-collapse: collapse; }
+  .ptable th { text-align: left; font: 500 0.7rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 0 0.75rem 0.75rem 0; border-bottom: 1px solid var(--line); }
+  .ptable td { padding: 1rem 0.75rem 1rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .ptable td.mono { font-size: 0.75rem; }
+  .ptable td:nth-child(3) { white-space: nowrap; }
+  .ptable a { color: var(--ink); text-decoration: none; font: 500 1.05rem/1.3 var(--font-display); }
+  .ptable tr.is-active a, .ptable a:hover, .ptable a:focus-visible { color: var(--ink); }
+  .ptable tr { transition: background 0.2s; }
+  .ptable tr.is-active td:first-child { box-shadow: inset 3px 0 0 var(--ink); padding-left: 0.75rem; }
+  .hint { margin-top: 0.75rem; }
+  @media (hover: none) { .hint { display: none; } }
+  /* Deep blue outline with an orange line running around it: a rotating conic gradient behind a 2 px inset
+     cover. Only transform animates. */
+  .preview { position: sticky; top: 6rem; isolation: isolate; overflow: hidden; padding: 1.5rem; border-radius: var(--radius); background: #1f3fae; }
+  .preview::before { content: ""; position: absolute; left: 50%; top: 50%; z-index: -2; width: 200%; aspect-ratio: 1; background: conic-gradient(transparent 0 62%, var(--accent-fill) 92%, #ffb489 96%, transparent); transform: translate(-50%, -50%); animation: orbit 6s linear infinite; }
+  .preview::after { content: ""; position: absolute; inset: 2px; z-index: -1; border-radius: calc(var(--radius) - 2px); background: var(--s1); }
+  @keyframes orbit { to { transform: translate(-50%, -50%) rotate(1turn); } }
+  .preview h3 { font-size: 1.6rem; margin: 1rem 0 0.5rem; }
+  /* The hovered project's scene, on its own tint. A new project fades and slides in. */
+  .pv-scene { margin-bottom: 1.1rem; padding: 0.6rem; border-radius: calc(var(--radius) - 6px); background: var(--card, var(--s2)); }
+  .preview article:not([hidden]) { animation: pv-in 0.4s var(--ease-out); }
+  @keyframes pv-in { from { opacity: 0; transform: translateY(10px); } }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1rem; margin: 0 0 1rem; }
+  .facts dd { margin: 0; color: var(--body); }
+  .stack { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0 0 1.25rem; }
+  @media (max-width: 47.99rem) {
+    .preview::before { animation: none; }
+    .ptable thead { display: none; }
+    .ptable tr { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+    .ptable td { border: 0; padding: 0; }
+    .ptable td:nth-child(n + 3) { grid-column: 2; color: var(--muted); }
+    .preview { display: none; }
+    .ptable tr.is-active td:first-child { box-shadow: none; padding-left: 0; }
+    .hint { display: none; }
+  }
+  .empty { color: var(--muted); }
 </style>
+
+<script>
+  import { initProjectsIndex } from '../scripts/projects-index';
+  document.querySelectorAll<HTMLElement>('[data-projects]').forEach(initProjectsIndex);
+</script>

@@ -1,9 +1,12 @@
 ---
 import type { InferGetStaticPropsType } from 'astro';
+import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import GenieList from '../../components/GenieList.astro';
 import { getPublishedPosts } from '../../lib/writing-content';
 import { formatDate } from '../../lib/format';
+import { readingTime } from '../../lib/reading-time';
 import { profile } from '../../data/profile';
 
 // While writing is hidden this returns [] and no /writing page is built at all.
@@ -22,43 +25,42 @@ const Content = post ? (await render(post)).Content : null;
 ---
 {post && Content ? (
   <Base title={`${post.data.title} · ${profile.name}`} description={post.data.summary}>
-    <article class="section container post">
-      <p class="eyebrow"><a href="/writing/">Writing</a></p>
-      <h1>{post.data.title}</h1>
-      <p class="meta"><time datetime={post.data.date}>{formatDate(post.data.date)}</time></p>
-      <div class="prose"><Content /></div>
+    <article class="section post">
+      <div class="container narrow">
+        <a class="back mono" href="/writing/">← All writing</a>
+        <p class="mono meta">
+          <time datetime={post.data.date}>{formatDate(post.data.date)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{readingTime(post.body ?? '')} min read</span>
+        </p>
+        <h1 class="title">{post.data.title}</h1>
+        <p class="lede">{post.data.summary}</p>
+        <Image class="cover" src={post.data.thumbnail} alt={post.data.thumbnailAlt} widths={[480, 800, 1200]} sizes="(min-width: 48rem) 46rem, 100vw" loading="eager" />
+        <div class="prose"><Content /></div>
+      </div>
     </article>
   </Base>
 ) : (
   <Base title={`Writing · ${profile.name}`} description={`Writing by ${profile.name}.`}>
-    <section class="section container">
-      <p class="eyebrow">Writing</p>
-      <h1 class="section-title">Writing</h1>
-      <ul class="posts" role="list">
-        {posts.map((p) => (
-          <li class="card">
-            <p class="meta"><time datetime={p.data.date}>{formatDate(p.data.date)}</time></p>
-            <h2><a href={`/writing/${p.id}/`}>{p.data.title}</a></h2>
-            <p>{p.data.summary}</p>
-          </li>
-        ))}
-      </ul>
+    <section class="section">
+      <div class="container">
+        <h1 class="display">Writing</h1>
+        <GenieList posts={posts} />
+      </div>
     </section>
   </Base>
 )}
 
 <style>
-  .posts { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; max-width: 48rem; }
-  .posts h2 { font-size: 1.25rem; margin-bottom: 0.4rem; }
-  .posts h2 a { color: var(--text); text-decoration: none; }
-  .posts h2 a:hover { color: var(--accent); }
-  .posts p:last-child { margin: 0; color: var(--muted); }
-  .meta { font: 600 0.8rem/1.4 var(--font-mono); color: var(--accent); margin-bottom: 0.4rem; }
-  .post { max-width: 46rem; }
-  .post h1 { font-size: clamp(2rem, 5vw, 3rem); }
+  .narrow { max-width: 46rem; }
+  .back { display: inline-block; margin-bottom: 2rem; text-decoration: none; }
+  .meta { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+  .title { font-size: clamp(2.25rem, 5.5vw, 3.75rem); letter-spacing: -0.04em; line-height: 1.05; margin-bottom: 1rem; }
+  .lede { font-size: 1.15rem; margin-bottom: 2rem; }
+  .cover { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius); margin-bottom: 2.5rem; }
   .prose { font-size: 1.0625rem; line-height: 1.75; }
   .prose :global(h2) { margin-top: 2em; }
-  .prose :global(pre) { overflow-x: auto; padding: 1rem; border-radius: 0.75rem; background: var(--surface-2); border: 1px solid var(--border); }
+  .prose :global(pre) { overflow-x: auto; padding: 1rem; border-radius: 0.75rem; background: var(--s2); border: 1px solid var(--line); }
   .prose :global(code) { font-family: var(--font-mono); font-size: 0.9em; }
   .prose :global(img) { border-radius: 0.75rem; }
 </style>

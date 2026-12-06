@@ -2,6 +2,7 @@ _staging/
 NOTES.md
 node_modules/
 dist/
+public/fonts/*.woff2
 .astro/
 .wrangler/
 .env*

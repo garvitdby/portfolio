@@ -17,13 +17,13 @@ export const skillGroups: SkillGroup[] = [
   {
     name: 'Languages',
     skills: ['Python', 'SQL', 'TypeScript'],
-    evidence: 'Resume; PaperStocks',
+    evidence: 'Resume, PaperStocks',
     tradeoffRefs: [],
   },
   {
     name: 'Machine Learning & Deep Learning',
     skills: ['scikit-learn', 'TensorFlow', 'TensorFlow Lite', 'Keras', 'Hugging Face Transformers', 'YOLO', 'Ultralytics', 'OpenCV', 'NLP', 'Computer Vision', 'Model Evaluation & Optimization', 'Hyperparameter Tuning'],
-    evidence: 'Resume; Machine Learning and Deep Learning specializations',
+    evidence: 'Resume, Machine Learning and Deep Learning specializations',
     tradeoffRefs: [
       { project: 'trinetra', choice: 'Quantized TensorFlow Lite models' },
       { project: 'spamurai', choice: 'Multinomial Naive Bayes' },

@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#4338ca"/><text x="32" y="42" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="26" font-weight="700" fill="#fff">GD</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14" fill="#fff" stroke="#e7e2d8" stroke-width="1.5"/>
+  <g fill="none" stroke="#ff6a2b" stroke-width="8.5" stroke-linejoin="miter" stroke-linecap="butt">
+    <path d="M25.8 22.6A9.4 14 0 1 0 28 32.6H19.6"/>
+    <path d="M39 17.8H43.6A11.2 14.2 0 0 1 43.6 46.2H39Z"/>
+  </g>
+</svg>

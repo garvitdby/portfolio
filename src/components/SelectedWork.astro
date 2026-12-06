@@ -1,0 +1,56 @@
+---
+import type { Project } from '../data/projects';
+import ProjectTile from './ProjectTile.astro';
+
+interface Props {
+  items: Project[];
+}
+const { items } = Astro.props;
+---
+<section id="projects" class="work" aria-labelledby="work-title" data-hscroll>
+  <div class="sticky">
+    <div class="container head">
+      <h2 id="work-title" class="section-title">Selected work</h2>
+      <p class="hint mono" aria-hidden="true">Scroll →</p>
+    </div>
+    <ol class="track" data-track>
+      {items.map((p) => (
+        <li class="slide"><ProjectTile project={p} /></li>
+      ))}
+      <li class="slide slide--end">
+        <a class="end-link" href="/projects">
+          <span class="end-label">All projects</span>
+          <span class="end-arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<style>
+  .work { position: relative; padding-block: clamp(3rem, 7vw, 5rem); }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .hint { display: none; }
+  .track {
+    --gutter: max(1.25rem, (100vw - var(--container)) / 2);
+    display: flex; gap: 1.25rem; list-style: none; margin: 1.5rem 0 0; padding: 0.25rem var(--gutter) 1.25rem;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: thin; overscroll-behavior-x: contain;
+  }
+  .slide { flex: 0 0 min(85vw, 30rem); scroll-snap-align: start; }
+  .slide--end { flex-basis: min(60vw, 18rem); }
+  .end-link { display: flex; flex-direction: column; justify-content: flex-end; gap: 0.5rem; height: 100%; min-height: 14rem; padding: 1.25rem; border: 1px dashed var(--s3); border-radius: var(--radius); color: var(--ink); text-decoration: none; }
+  .end-label { font: 500 clamp(2rem, 4vw, 3rem)/1.05 var(--font-display); letter-spacing: -0.03em; }
+  .end-arrow { font-size: 1.5rem; transition: transform 0.4s var(--ease-out); }
+  .end-link:hover .end-arrow { transform: translateX(0.5rem); }
+
+  /* Desktop: pinned; vertical scroll moves the track sideways (set up by the script). */
+  .work:global(.is-pinned) { padding: 0; }
+  .work:global(.is-pinned) .sticky { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+  .work:global(.is-pinned) .track { overflow: visible; scroll-snap-type: none; will-change: transform; }
+  .work:global(.is-pinned) .hint { display: block; }
+</style>
+
+<script>
+  import { initHorizontalScroll } from '../scripts/horizontal-scroll';
+  document.querySelectorAll<HTMLElement>('[data-hscroll]').forEach(initHorizontalScroll);
+</script>

@@ -1,4 +1,6 @@
 export type Status = 'Live' | 'In development' | 'Code only';
+export const categories = ['Applied AI', 'Data', 'Web products'] as const;
+export type Category = (typeof categories)[number];
 
 export interface Tradeoff {
   choice: string;
@@ -13,6 +15,8 @@ export interface Project {
   tagline: string;
   status: Status;
   featured: boolean; // true = shown on home
+  category: Category;
+  year: string; // YYYY; earliest evidence (repo date, internship) unless the owner gave it
   stack: string[];
   highlights: string[];
   links: { live?: string; repo?: string };
@@ -32,10 +36,12 @@ const allProjects: Project[] = [
     tagline: 'Paper trading for Indian stocks and F&O with live Upstox market data.',
     status: 'Live',
     featured: true,
+    category: 'Web products',
+    year: '2026',
     stack: ['TypeScript', 'Next.js 15', 'Express 5', 'PostgreSQL', 'Prisma', 'Redis', 'BullMQ', 'Socket.IO', 'Upstox API', 'Docker'],
     highlights: [
-      'Multi-user simulator with Google sign-in; every account starts with ₹10,00,000 of virtual funds recorded in a transaction ledger.',
-      'MARKET orders fill at the last traded price; LIMIT and SL orders rest as pending and are matched on every live tick, with cash and position updated in one database transaction.',
+      'Multi-user simulator with Google sign-in. Every account starts with ₹10,00,000 of virtual funds recorded in a transaction ledger.',
+      'MARKET orders fill at the last traded price. LIMIT and SL orders rest as pending and are matched on every live tick, with cash and position updated in one database transaction.',
       'Scheduled jobs run intraday square-off and F&O expiry settlement against dated NSE/BSE session schedules, including the closing auction session.',
     ],
     links: { live: 'https://paperstocks.in' },
@@ -57,6 +63,8 @@ const allProjects: Project[] = [
     tagline: 'Blockchain forensics: wallet graphs, anomaly detection and investigation reports.',
     status: 'In development',
     featured: true,
+    category: 'Applied AI',
+    year: '2025',
     stack: ['Python', 'Graph Neural Networks', 'GCN', 'GAT'],
     highlights: [
       'CLI-based ingestion pipeline for multi-chain transaction normalization, wallet-centric graph construction, and semantic edge labeling from smart-contract metadata.',
@@ -101,6 +109,8 @@ const allProjects: Project[] = [
     tagline: 'Real-time AI video and image surveillance for public safety.',
     status: 'In development',
     featured: true,
+    category: 'Applied AI',
+    year: '2025',
     stack: ['Python', 'YOLOv5', 'TensorFlow Lite', 'OpenCV', 'Transfer learning'],
     highlights: [
       'Multi-model real-time surveillance across CCTV feeds, using transfer learning for weapon detection, face recognition, fire/smoke and accident alerts.',
@@ -144,11 +154,13 @@ const allProjects: Project[] = [
     tagline: 'Automated email intelligence: ingest, search, summarize and act.',
     status: 'In development',
     featured: true,
+    category: 'Applied AI',
+    year: '2025',
     stack: ['Python', 'SQL', 'MySQL', 'Gmail API', 'OAuth2', 'MeiliSearch', 'Hugging Face Transformers (T5)', 'Google Calendar API', 'Slack API', 'Postman'],
     highlights: [
       'Automated email ingestion with the Gmail API and OAuth2, with structured storage in MySQL.',
       'MeiliSearch full-text indexing, T5 (Hugging Face) summarization and intent detection, and heuristic dynamic labeling.',
-      'Google Calendar and Slack integrations for contextual meeting scheduling and alerts; APIs tested and debugged with Postman.',
+      'Google Calendar and Slack integrations for contextual meeting scheduling and alerts, with APIs tested and debugged in Postman.',
     ],
     links: {},
     architecture: {
@@ -156,7 +168,7 @@ const allProjects: Project[] = [
         'Gmail API ingestion (OAuth2)',
         'MySQL structured storage',
         'MeiliSearch full-text index',
-        'T5 summarization + intent detection; heuristic labels',
+        'T5 summarization + intent detection, heuristic labels',
         'Google Calendar scheduling + Slack alerts',
       ],
       tradeoffs: [
@@ -187,11 +199,13 @@ const allProjects: Project[] = [
     tagline: 'Spam/ham text message classifier.',
     status: 'Code only',
     featured: false,
+    category: 'Applied AI',
+    year: '2024',
     stack: ['Python', 'scikit-learn', 'Pandas', 'NLP', 'pickle'],
     highlights: [
       'Analyzed a 5,000-row labeled text dataset with data cleaning, EDA, text vectorization and feature engineering.',
       'Trained and evaluated 11 models, including Logistic Regression, SVM, KNN, Random Forest and Naive Bayes.',
-      'Multinomial Naive Bayes reached over 97% precision and accuracy; the full pipeline is saved with pickle.',
+      'Multinomial Naive Bayes reached over 97% precision and accuracy, and the full pipeline is saved with pickle.',
     ],
     links: { repo: 'https://github.com/garvitdby/Spam-Classifier' },
     architecture: {
@@ -206,7 +220,7 @@ const allProjects: Project[] = [
         {
           choice: 'Multinomial Naive Bayes',
           over: '10 other models, including SVM and Random Forest',
-          why: 'Best precision (97%+) in the comparison; in spam filtering, high precision means fewer real messages flagged as spam.',
+          why: 'Best precision (97%+) in the comparison. In spam filtering, high precision means fewer real messages flagged as spam.',
           confirmed: true,
         },
         {
@@ -224,6 +238,8 @@ const allProjects: Project[] = [
     tagline: 'Credit card management database in PostgreSQL.',
     status: 'Code only',
     featured: false,
+    category: 'Data',
+    year: '2024',
     stack: ['PostgreSQL', 'SQL', 'PL/pgSQL'],
     highlights: [
       'Normalized PostgreSQL schema with 8 relational tables for customers, transactions, rewards and promotional offers.',
@@ -260,6 +276,8 @@ const allProjects: Project[] = [
     tagline: 'Macroeconomic storytelling across 18 nations in Tableau.',
     status: 'Code only',
     featured: false,
+    category: 'Data',
+    year: '2024',
     stack: ['Tableau', 'LOD expressions', 'Data storytelling'],
     highlights: [
       'Analyzed macroeconomic indicators across 18 nations and 36 features for fiscal year 2023, including FDI flows, R&D budgets and Debt-to-GDP ratios.',

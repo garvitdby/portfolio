@@ -1,0 +1,166 @@
+---
+import Base from '../layouts/Base.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { profile } from '../data/profile';
+import { experience } from '../data/experience';
+import { projects } from '../data/projects';
+import { skillGroups } from '../data/skills';
+import { certifications } from '../data/certifications';
+import { formatMonth } from '../lib/format';
+
+const edu = profile.education;
+const host = (url: string) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
+const contacts = [
+  { label: profile.email, href: `mailto:${profile.email}` },
+  { label: host(profile.links.github), href: profile.links.github },
+  { label: host(profile.links.linkedin), href: profile.links.linkedin },
+  { label: host(profile.links.x), href: profile.links.x },
+];
+---
+<Base title={`Resume · ${profile.name}`} description={`Resume of ${profile.name}, ${profile.headline}.`}>
+  <script is:inline slot="head">
+    // Veil the resume before first paint, once per visit. Skipped with reduced motion or without JS (then the resume shows as is).
+    try {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('gd-resume-revealed')) document.documentElement.classList.add('veiled');
+    } catch { /* storage blocked: no veil */ }
+  </script>
+  <div class="veil" data-veil>
+    <canvas aria-hidden="true"></canvas>
+    <button class="veil-cta" type="button" data-veil-cta>Click here to reveal the resume</button>
+  </div>
+  <article class="section resume" data-veiled>
+    <div class="container">
+      <header class="head">
+        <div>
+          <h1 class="name" tabindex="-1">{profile.name}</h1>
+          <p class="mono headline">{profile.headline} · {profile.location}</p>
+          <ul class="contacts" role="list">
+            {contacts.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
+          </ul>
+        </div>
+        <a class="pill pill--ink download" href={profile.resumePdf} download>Download PDF ↓</a>
+      </header>
+
+      <section class="block" aria-labelledby="r-summary">
+        <h2 id="r-summary" class="sub-head">Summary</h2>
+        <p class="summary">{profile.about}</p>
+      </section>
+
+      <section class="block" aria-labelledby="r-exp">
+        <h2 id="r-exp" class="sub-head">Experience</h2>
+        <div class="items">
+          {experience.map((e) => (
+            <div class="item">
+              <div class="item-head">
+                <h3>{e.role}<span class="at"> · {e.org}</span></h3>
+                <p class="mono when"><time datetime={e.start}>{formatMonth(e.start)}</time> – <time datetime={e.end}>{formatMonth(e.end)}</time> · {e.location}</p>
+              </div>
+              <ul class="bullets">{e.highlights.map((h) => <li>{h}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="r-proj">
+        <h2 id="r-proj" class="sub-head">Projects</h2>
+        <div class="items">
+          {projects.map((p) => (
+            <div class="item">
+              <div class="item-head">
+                <h3><a href={`/projects/${p.slug}`}>{p.name}</a></h3>
+                <p class="mono when">{p.category} · {p.year} <StatusBadge status={p.status} /></p>
+              </div>
+              <p class="tagline">{p.tagline}</p>
+              <p class="mono stack">{p.stack.join(' · ')}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="r-skills">
+        <h2 id="r-skills" class="sub-head">Skills</h2>
+        <dl class="skills">
+          {skillGroups.map((g) => (
+            <div><dt>{g.name}</dt><dd>{g.skills.join(', ')}</dd></div>
+          ))}
+        </dl>
+      </section>
+
+      <section class="block" aria-labelledby="r-edu">
+        <h2 id="r-edu" class="sub-head">Education</h2>
+        <div class="item">
+          <div class="item-head">
+            <h3>{edu.degree}</h3>
+            <p class="mono when">{edu.start} – {edu.end} · {edu.location}</p>
+          </div>
+          <p class="tagline">{edu.school}</p>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="r-certs">
+        <h2 id="r-certs" class="sub-head">Certifications</h2>
+        <ul class="certs" role="list">
+          {certifications.map((c) => (
+            <li>
+              <a href={c.verifyUrl}>{c.title}</a>
+              <span class="mono">{c.issuer} · {c.issued.slice(0, 4)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .resume .container { max-width: 58rem; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem; padding-bottom: 1rem; }
+  .name { font-size: clamp(2.75rem, 7vw, 5rem); letter-spacing: -0.045em; margin-bottom: 0.5rem; }
+  .headline { margin-bottom: 1rem; }
+  .contacts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; }
+  .contacts a { color: var(--ink); text-decoration-color: var(--s3); }
+  /* Each section: sub-heading on top, content below. No divider lines (owner, 2026-12-06). */
+  .block { padding-top: clamp(2.25rem, 5vw, 3rem); }
+  .sub-head { margin: 0 0 1.1rem; font: 700 clamp(1.6rem, 3.2vw, 2.25rem)/1.05 var(--font-name); letter-spacing: -0.01em; color: var(--ink); }
+  .summary { margin: 0; font-size: 1.1rem; }
+  .items { display: grid; gap: 1.75rem; }
+  .item-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 1rem; margin-bottom: 0.5rem; }
+  .item h3 { font-size: 1.1rem; line-height: 1.35; margin: 0; }
+  .item h3 a { color: var(--ink); text-decoration-color: var(--s3); }
+  .at { font-weight: 400; color: var(--body); }
+  .when { margin: 0; display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.75rem; }
+  .bullets { margin: 0; padding-left: 1.1rem; }
+  .bullets li + li { margin-top: 0.4rem; }
+  .bullets li::marker { color: var(--muted); }
+  .tagline { margin: 0 0 0.35rem; }
+  .stack { margin: 0; font-size: 0.75rem; text-transform: none; letter-spacing: 0; }
+  .skills { margin: 0; display: grid; gap: 0.85rem; }
+  .skills div { display: grid; gap: 0.15rem; }
+  .skills dt { font-weight: 600; color: var(--ink); }
+  .skills dd { margin: 0; }
+  .certs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+  .certs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; }
+  .certs a { color: var(--ink); text-decoration-color: var(--s3); }
+  .certs .mono { font-size: 0.75rem; text-transform: none; letter-spacing: 0; }
+
+  /* Reveal veil (src/scripts/resume-veil.ts): grain ripples from "Click Here" near the top. A click swells a water
+     bubble that bursts into a shockwave, uncovering the page. */
+  .veil { display: none; }
+  :global(html.veiled) { overflow: hidden; }
+  :global(html.veiled) .veil { display: block; position: fixed; inset: 0; z-index: 20; background: var(--ground); cursor: pointer; }
+  .veil canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .veil-cta { position: absolute; left: 50%; top: 22%; transform: translate(-50%, -50%); width: min(70vw, 28rem); height: 6rem; border: 0; border-radius: var(--radius); background: transparent; color: transparent; cursor: pointer; }
+  .veil-cta:focus-visible { outline: 2px solid var(--accent-fill); outline-offset: 4px; }
+  .name:focus { outline: none; }
+
+  @media print {
+    .veil { display: none !important; }
+    :global(.site-header), :global(.site-footer), :global(.cta), .download { display: none !important; }
+    .block { break-inside: avoid; }
+  }
+</style>
+
+<script>
+  import { initResumeVeil } from '../scripts/resume-veil';
+  document.querySelectorAll<HTMLElement>('[data-veil]').forEach((v) => { initResumeVeil(v).catch(() => document.documentElement.classList.remove('veiled')); });
+</script>

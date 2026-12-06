@@ -1,0 +1,39 @@
+---
+import ProjectArt from './ProjectArt.astro';
+import PaperStocksScene from './scenes/PaperStocksScene.astro';
+import CryptoCopScene from './scenes/CryptoCopScene.astro';
+import TriNetraScene from './scenes/TriNetraScene.astro';
+import MailMindScene from './scenes/MailMindScene.astro';
+import SpamuraiScene from './scenes/SpamuraiScene.astro';
+import SwipeWiseScene from './scenes/SwipeWiseScene.astro';
+import DataRiftScene from './scenes/DataRiftScene.astro';
+
+interface Props {
+  slug: string;
+  pipeline: string[];
+}
+// One animated scene per project. A project without one falls back to the pipeline drawing.
+const scenes: Record<string, any> = {
+  paperstocks: PaperStocksScene,
+  cryptocop: CryptoCopScene,
+  trinetra: TriNetraScene,
+  mailmind: MailMindScene,
+  spamurai: SpamuraiScene,
+  swipewise: SwipeWiseScene,
+  datarift: DataRiftScene,
+};
+const { slug, pipeline } = Astro.props;
+const Scene = scenes[slug];
+---
+{Scene ? <div class="scene" data-scene><Scene /></div> : <ProjectArt pipeline={pipeline} />}
+
+<style>
+  .scene :global(.scene-svg) { display: block; width: 100%; height: auto; }
+  /* Scenes only play while on screen (src/scripts/scenes.ts). */
+  .scene:not(:global(.is-playing)) :global(*) { animation-play-state: paused !important; }
+</style>
+
+<script>
+  import { initScenes } from '../scripts/scenes';
+  initScenes();
+</script>

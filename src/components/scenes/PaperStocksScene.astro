@@ -1,0 +1,76 @@
+---
+import { candleLoop, crossingTime } from '../../lib/scenes';
+
+// Live ticks move the tape, a resting LIMIT order fills when price reaches it, and each tick fans out to clients.
+const LOOP = 400, NOW = 300, DUR = 14;
+const candles = candleLoop(20, 20, 78, 34);
+const deepest = candles.reduce((a, b) => (b.low > a.low ? b : a));
+const limit = deepest.low - 4;
+const fillAt = crossingTime(deepest.x, NOW, LOOP, DUR);
+const clients = [180, 206, 232];
+---
+<svg class="scene-svg" viewBox="0 0 400 250" role="img" aria-label="Animation: live price candles move past a resting limit order, which fills when the price reaches it, while each tick fans out from the feed through Redis to connected clients.">
+  <defs>
+    <clipPath id="ps-clip"><rect x="0" y="0" width={NOW} height="150" /></clipPath>
+  </defs>
+  <g clip-path="url(#ps-clip)">
+    <g class="tape" style={`--dur:${DUR}s`}>
+      {[0, LOOP].map((dx) => candles.map((c) => {
+        const up = c.close < c.open;
+        const top = Math.min(c.open, c.close), h = Math.max(2, Math.abs(c.close - c.open));
+        return (
+          <g class:list={['candle', { up }]}>
+            <line x1={c.x + dx} x2={c.x + dx} y1={c.high} y2={c.low} />
+            <rect x={c.x + dx - 5} y={top} width="10" height={h} rx="1.5" />
+          </g>
+        );
+      }))}
+    </g>
+  </g>
+  <line class="now" x1={NOW} x2={NOW} y1="14" y2="146" />
+  <line class="limit" x1="12" x2={NOW} y1={limit} y2={limit} />
+  <line class="limit hit" x1="12" x2={NOW} y1={limit} y2={limit} style={`--dur:${DUR}s; --at:${fillAt.toFixed(2)}s`} />
+  <text class="lbl" x={NOW + 10} y={limit + 3.5}>LIMIT BUY</text>
+  <g class="filled" style={`--dur:${DUR}s; --at:${fillAt.toFixed(2)}s`}>
+    <rect x={NOW + 8} y={limit - 26} width="58" height="18" rx="9" />
+    <text x={NOW + 37} y={limit - 13.5} text-anchor="middle">FILLED</text>
+  </g>
+  <text class="lbl dim" x={NOW + 10} y="24">LTP</text>
+
+  <text class="lbl dim" x="16" y="168">feed</text>
+  <text class="lbl dim" x="150" y="168" text-anchor="middle">redis</text>
+  <text class="lbl dim" x="370" y="168" text-anchor="end">clients</text>
+  <line class="wire" x1="40" y1="206" x2="138" y2="206" />
+  {clients.map((y) => <line class="wire" x1="162" y1="206" x2="322" y2={y} />)}
+  <circle class="hub" cx="28" cy="206" r="9" />
+  <circle class="hub" cx="150" cy="206" r="11" />
+  {clients.map((y) => <rect class="client" x="326" y={y - 9} width="44" height="18" rx="5" />)}
+  <circle class="tick a" cx="40" cy="206" r="2.6" />
+  {clients.map((y, i) => <circle class="tick b" cx="162" cy="206" r="2.6" style={`--dx:160px; --dy:${y - 206}px; --d:${i * 0.08}s`} />)}
+</svg>
+
+<style>
+  .candle line { stroke: var(--muted); stroke-width: 1; }
+  .candle rect { fill: var(--muted); }
+  .candle.up rect { fill: none; stroke: var(--ink); stroke-width: 1; }
+  .tape { animation: tape var(--dur) linear infinite; }
+  @keyframes tape { to { transform: translateX(-400px); } }
+  .now { stroke: var(--line); stroke-dasharray: 2 3; }
+  .limit { stroke: var(--accent-fill); stroke-width: 1; stroke-dasharray: 4 3; opacity: 0.7; }
+  .limit.hit { stroke-dasharray: none; stroke-width: 2; opacity: 0; animation: flash var(--dur) linear var(--at) infinite; }
+  .filled { opacity: 0; transform-box: fill-box; transform-origin: center; animation: pop var(--dur) var(--ease-out) var(--at) infinite; }
+  .filled rect { fill: var(--accent-fill); }
+  .filled text { font: 600 9px var(--font-mono); fill: var(--on-accent); letter-spacing: 0.06em; }
+  @keyframes flash { 0% { opacity: 1; } 12% { opacity: 1; } 20%, 100% { opacity: 0; } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(0.6); } 3% { opacity: 1; transform: scale(1); } 16% { opacity: 1; } 22%, 100% { opacity: 0; } }
+  .lbl { font: 500 9px var(--font-mono); fill: var(--accent); letter-spacing: 0.06em; }
+  .lbl.dim { fill: var(--muted); }
+  .wire { stroke: var(--line); stroke-width: 1; }
+  .hub { fill: var(--ground); stroke: var(--muted); }
+  .client { fill: var(--ground); stroke: var(--line); }
+  .tick { fill: var(--accent-fill); opacity: 0; }
+  .tick.a { animation: feed 1.4s linear infinite; }
+  .tick.b { animation: fan 1.4s linear calc(0.7s + var(--d)) infinite; }
+  @keyframes feed { 0% { opacity: 0; transform: translateX(0); } 8% { opacity: 1; } 45% { opacity: 1; transform: translateX(98px); } 50%, 100% { opacity: 0; transform: translateX(98px); } }
+  @keyframes fan { 0% { opacity: 0; transform: translate(0, 0); } 8% { opacity: 1; } 45% { opacity: 1; transform: translate(var(--dx), var(--dy)); } 50%, 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+</style>

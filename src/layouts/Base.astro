@@ -1,4 +1,6 @@
 ---
+import '@fontsource-variable/geist-mono';
+import 'lenis/dist/lenis.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -24,13 +26,65 @@ const {
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/GeneralSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Loading screen once per visit, before first paint. Skipped with reduced motion or without JS.
+      try {
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('gd-loaded')) document.documentElement.classList.add('loading');
+      } catch { /* storage blocked: no loader */ }
+    </script>
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link btn btn-sm" href="#main">Skip to content</a>
+    <div class="loader" data-loader aria-hidden="true">
+      <p class="loader-word" data-word="garvitdubey"></p>
+      <span class="loader-line"><span class="loader-fill" data-loader-fill></span></span>
+      <p class="loader-tag mono">{profile.supportingLine}</p>
+    </div>
+    <script is:inline>
+      // Random symbols settle into "garvitdubey" one letter at a time, then the screen fades out (about 1.2 s).
+      (() => {
+        const html = document.documentElement;
+        const el = document.querySelector('[data-loader]');
+        if (!html.classList.contains('loading')) return void el.remove();
+        const word = el.querySelector('[data-word]');
+        const fill = el.querySelector('[data-loader-fill]');
+        const target = word.dataset.word;
+        const glyphs = 'azxEL^+%#*/<>=~[]{}|01';
+        const spans = [...target].map(() => word.appendChild(document.createElement('span')));
+        const RESOLVE = 950, HOLD = 260, t0 = performance.now();
+        let swapped = 0;
+        const end = () => {
+          el.remove();
+          html.classList.remove('loading');
+          try { sessionStorage.setItem('gd-loaded', '1'); } catch { /* private mode */ }
+          dispatchEvent(new Event('gd:loaded'));
+        };
+        const tick = (now) => {
+          const t = now - t0;
+          const k = Math.min(1, t / RESOLVE);
+          const done = Math.floor(k * target.length);
+          if (now - swapped > 55) {
+            swapped = now;
+            spans.forEach((s, i) => {
+              s.textContent = i < done ? target[i] : glyphs[(Math.random() * glyphs.length) | 0];
+              s.className = i < done ? 'on' : '';
+            });
+          }
+          fill.style.transform = 'scaleX(' + k.toFixed(3) + ')';
+          if (t < RESOLVE + HOLD) return requestAnimationFrame(tick);
+          spans.forEach((s, i) => { s.textContent = target[i]; s.className = 'on'; });
+          el.classList.add('is-out');
+          setTimeout(end, 450);
+        };
+        requestAnimationFrame(tick);
+      })();
+    </script>
+    <a class="skip-link pill" href="#main">Skip to content</a>
     <Header />
     <main id="main"><slot /></main>
     <Footer />
+    <div class="cursor-dot" data-cursor-dot aria-hidden="true"></div>
     <script is:inline>
       // Copy buttons stay hidden without JS; the mailto link next to them still works.
       document.querySelectorAll('[data-copy]').forEach((b) => (b.hidden = false));
@@ -47,6 +101,22 @@ const {
         }
         setTimeout(() => (btn.textContent = label), 2000);
       });
+    </script>
+    <script>
+      import Lenis from 'lenis';
+      import { initCursorDot } from '../scripts/cursor-dot';
+      document.querySelectorAll<HTMLElement>('[data-cursor-dot]').forEach(initCursorDot);
+      // Smooth scroll for mouse/trackpad only (touch scrolls natively), skipped for reduced motion. Started after load
+      // when the page is idle, so it never blocks first paint or input. Exposed so the menu and the resume veil can pause it.
+      if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+        const start = () => {
+          window.__lenis = new Lenis({ autoRaf: true, anchors: true });
+          if (document.documentElement.classList.contains('veiled')) window.__lenis.stop();
+        };
+        const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 200));
+        if (document.readyState === 'complete') idle();
+        else addEventListener('load', idle, { once: true });
+      }
     </script>
   </body>
 </html>

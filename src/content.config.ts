@@ -4,7 +4,7 @@ import { z } from 'astro/zod';
 
 const writing = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/writing' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     // Must be quoted: unquoted YAML dates become Date objects and silently roll over (2027-13-45 → 2028-02-14).
     date: z
@@ -14,7 +14,10 @@ const writing = defineCollection({
         const d = new Date(`${s}T00:00:00Z`);
         return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
       }, 'Not a real calendar date'),
-    summary: z.string(),
+    summary: z.string().max(160, 'Keep the summary to one short line (160 characters)'),
+    // Thumbnail sits next to the post, e.g. thumbnail: './my-post.png'
+    thumbnail: image(),
+    thumbnailAlt: z.string(),
     draft: z.boolean().optional(),
   }),
 });

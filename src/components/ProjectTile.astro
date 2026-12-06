@@ -1,0 +1,32 @@
+---
+import type { Project } from '../data/projects';
+import StatusBadge from './StatusBadge.astro';
+import ProjectScene from './ProjectScene.astro';
+import { projects } from '../data/projects';
+import { cardVar, tintAt } from '../lib/tint';
+
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+const tint = tintAt(projects.findIndex((x) => x.slug === p.slug));
+---
+<a class="tile" href={`/projects/${p.slug}`} style={`--card: ${cardVar(tint)}`}>
+  <div class="meta-top">
+    <StatusBadge status={p.status} />
+  </div>
+  <div class="art-wrap"><ProjectScene slug={p.slug} pipeline={p.architecture.pipeline} /></div>
+  <h3>{p.name}</h3>
+  <p class="tagline">{p.tagline}</p>
+  <p class="mono stack quiet">{p.category} · {p.year} · {p.stack.slice(0, 2).join(' · ')}</p>
+</a>
+
+<style>
+  .tile { display: flex; flex-direction: column; height: 100%; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card, var(--s1)); color: var(--body); text-decoration: none; transition: border-color 0.3s var(--ease-out), transform 0.5s var(--ease-out); }
+  .tile:hover { border-color: color-mix(in srgb, var(--ink) 18%, transparent); transform: translateY(-4px); }
+  .meta-top { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 1rem; }
+  .art-wrap { border-radius: calc(var(--radius) - 0.4rem); background: color-mix(in srgb, var(--card, var(--s1)) 55%, var(--ground)); padding: 0.75rem; margin-bottom: 1.25rem; }
+  h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); margin-bottom: 0.4rem; transition: color 0.25s; }
+  .tagline { margin-bottom: 1rem; flex: 1; }
+  .stack { margin: 0; }
+</style>

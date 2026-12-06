@@ -1,0 +1,36 @@
+---
+import { pipelineLabel } from '../lib/pipeline-label';
+
+interface Props {
+  pipeline: string[];
+}
+// First 4 real pipeline steps, drawn as a wired flow. No invented metrics.
+const steps = Astro.props.pipeline.slice(0, 4).map((s) => pipelineLabel(s));
+const W = 400, H = 250, rowH = 50, top = 28;
+const nodes = steps.map((label, i) => ({ label, x: i % 2 === 0 ? 24 : 156, y: top + i * rowH, w: 220 }));
+---
+<svg class="art" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Pipeline: ${steps.join(', then ')}`}>
+  {nodes.slice(1).map((n, i) => {
+    const a = nodes[i];
+    const x1 = a.x + a.w / 2, y1 = a.y + 34, x2 = n.x + n.w / 2, y2 = n.y;
+    return <path class="wire" d={`M${x1} ${y1} C ${x1} ${y1 + 12}, ${x2} ${y2 - 12}, ${x2} ${y2}`} />;
+  })}
+  {nodes.map((n, i) => (
+    <g class:list={['node', { last: i === nodes.length - 1 }]}>
+      <rect x={n.x} y={n.y} width={n.w} height="34" rx="17" />
+      <circle cx={n.x + 17} cy={n.y + 17} r="3.5" />
+      <text x={n.x + 30} y={n.y + 21.5}>{n.label}</text>
+    </g>
+  ))}
+</svg>
+
+<style>
+  .art { display: block; width: 100%; height: auto; }
+  .wire { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.7; }
+  .node rect { fill: var(--ground); stroke: var(--line); }
+  .node circle { fill: var(--muted); }
+  .node text { font: 500 11px var(--font-mono); fill: var(--body); letter-spacing: 0.02em; }
+  .node.last rect { fill: var(--ink); stroke: var(--ink); }
+  .node.last text { fill: var(--ground); }
+  .node.last circle { fill: var(--accent-fill); }
+</style>

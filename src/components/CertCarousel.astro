@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { certifications } from '../data/certifications';
+import { formatDate } from '../lib/format';
+import { cardVar, tintAt } from '../lib/tint';
+
+// Preview images live in src/assets/certs/<pdf name>.webp (page 1 of each PDF).
+const previews = import.meta.glob<{ default: ImageMetadata }>('../assets/certs/*.webp', { eager: true });
+const previewFor = (pdf: string) => previews[`../assets/certs/${pdf.split('/').pop()!.replace(/\.pdf$/, '')}.webp`].default;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section class="certs" aria-labelledby="cert-title">
+  <div class="container">
+    <h2 id="cert-title" class="section-title">Certificates &amp; Courses</h2>
+  </div>
+  <div class="carousel" data-carousel tabindex="0" aria-roledescription="carousel" aria-label="Certificates. Use the left and right arrow keys to rotate.">
+    <div class="scene" data-scene>
+      <ol class="ring" data-ring>
+        {certifications.map((c, i) => (
+          <li class="cert" style={`--card: ${cardVar(tintAt(i + 1))}`} data-cert aria-roledescription="slide" aria-label={`${i + 1} of ${certifications.length}`}>
+            <a class="thumb" href={c.pdf} target="_blank" rel="noopener">
+              <Image src={previewFor(c.pdf)} alt="" widths={[320, 480, 640]} sizes="19rem" loading="lazy" draggable="false" />
+              <span class="sr-only">Open the {c.title} certificate (PDF)</span>
+              <span class="open mono" aria-hidden="true">Open PDF ↗</span>
+            </a>
+            <div class="body">
+              <p class="mono issuer quiet">{c.issuer}</p>
+              <h3>{c.title}</h3>
+              <dl class="dates mono quiet">
+                <dt>Issued on</dt><dd><time datetime={c.issued}>{formatDate(c.issued)}</time></dd>
+                {c.expires && <><dt>Expires on</dt><dd><time datetime={c.expires}>{formatDate(c.expires)}</time></dd></>}
+              </dl>
+              {c.credentialId && (
+                <p class="cred mono">
+                  <span class="quiet">Validation no.</span> <code>{c.credentialId}</code>
+                  <button class="pill copy" type="button" data-copy={c.credentialId} aria-live="polite" hidden>Copy</button>
+                </p>
+              )}
+              <a class="verify" href={c.verifyUrl} target="_blank" rel="noopener">Verify ↗</a>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="controls">
+      <button class="pill" type="button" data-prev aria-label="Previous certificate">←</button>
+      <span class="mono" data-pos aria-live="polite">01 / {pad(certifications.length)}</span>
+      <button class="pill" type="button" data-next aria-label="Next certificate">→</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .certs { padding-block: clamp(4rem, 9vw, 6rem); overflow-x: clip; }
+  .carousel { margin-top: 1.5rem; outline-offset: -2px; }
+  .ring { list-style: none; margin: 0; display: flex; gap: 1.25rem; padding: 0.5rem max(1.25rem, (100vw - var(--container)) / 2) 1rem; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .cert { flex: 0 0 19rem; scroll-snap-align: center; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card, var(--s1)); overflow: hidden; }
+  .thumb { position: relative; display: block; background: var(--s2); border-bottom: 1px solid var(--line); }
+  .thumb img { width: 100%; height: auto; aspect-ratio: 1000 / 773; object-fit: cover; object-position: top; user-select: none; }
+  .open { position: absolute; right: 0.6rem; bottom: 0.6rem; padding: 0.3rem 0.55rem; border-radius: 999px; background: var(--ink); color: var(--ground); opacity: 0; transition: opacity 0.25s; }
+  .thumb:hover .open, .thumb:focus-visible .open { opacity: 1; }
+  .body { padding: 1.1rem 1.2rem 1.3rem; display: flex; flex-direction: column; flex: 1; }
+  .issuer { margin-bottom: 0.5rem; text-transform: none; letter-spacing: 0; }
+  h3 { font-size: 1.15rem; line-height: 1.25; margin-bottom: 0.9rem; }
+  .dates { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 0.9rem; margin: 0 0 0.9rem; }
+  .dates dd { margin: 0; color: var(--body); }
+  .cred { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.9rem; text-transform: none; }
+  .cred code { font-size: 0.68rem; word-break: break-all; color: var(--body); }
+  .copy { padding: 0.3rem 0.6rem; font-size: 0.75rem; }
+  .verify { margin-top: auto; font-weight: 500; }
+  .controls { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.5rem; }
+  .controls .pill { width: 2.75rem; height: 2.75rem; padding: 0; }
+  .controls { display: none; }
+
+  /*
+   * Full-width cylinder seen from inside (set up by src/scripts/cert-carousel.ts): the certificates wrap around the
+   * viewer from the left edge of the page to the right. Perspective must match PERSPECTIVE in the script.
+   */
+  .carousel:global(.is-3d) .controls { display: flex; }
+  .carousel:global(.is-3d) .scene { position: relative; width: 100%; height: 36rem; perspective: 1000px; perspective-origin: 50% 50%; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
+  .carousel:global(.is-3d) .scene:active { cursor: grabbing; }
+  .carousel:global(.is-3d) .ring { position: absolute; left: 50%; top: 2.5rem; width: 19rem; height: 31rem; margin-left: -9.5rem; padding: 0; overflow: visible; display: block; transform-style: preserve-3d; transition: transform 0.9s var(--ease-out); will-change: transform; }
+  .carousel:global(.is-3d) .cert { position: absolute; inset: 0; backface-visibility: hidden; box-shadow: 0 30px 60px -40px rgb(0 0 0 / 0.5); }
+  /* Side cards fade into the page with a cover, not opacity, so their text keeps full contrast for checkers. */
+  .carousel:global(.is-3d) .cert::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--ground); opacity: var(--dim, 0); pointer-events: none; }
+  .carousel:global(.is-3d) .cert:not(:global(.is-front)) { cursor: pointer; }
+  @media (max-width: 30rem) {
+    .cert { flex-basis: 16rem; }
+    .carousel:global(.is-3d) .ring { width: 16rem; margin-left: -8rem; height: 29rem; }
+    .carousel:global(.is-3d) .scene { height: 33rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .carousel:global(.is-3d) .ring { transition: none; } }
+</style>
+
+<script>
+  import { initCertCarousel } from '../scripts/cert-carousel';
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(initCertCarousel);
+</script>

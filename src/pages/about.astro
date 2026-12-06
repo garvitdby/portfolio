@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+import LiquidReveal from '../components/LiquidReveal.astro';
+import ExperienceFlythrough from '../components/ExperienceFlythrough.astro';
+import CertCarousel from '../components/CertCarousel.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { profile } from '../data/profile';
+import { projects } from '../data/projects';
+import { cardVar } from '../lib/tint';
+
+const building = projects.find((p) => p.slug === profile.buildingNow)!;
+const edu = profile.education;
+const github = profile.links.github.replace(/^https:\/\//, '');
+---
+<Base title={`About · ${profile.name}`} description={profile.about}>
+  <section class="section intro">
+    <div class="container grid">
+      <LiquidReveal />
+      <div class="facts">
+        <h1 class="name">{profile.name}</h1>
+        <p class="mono headline quiet">{profile.headline}</p>
+        <p class="about">{profile.about}</p>
+        <dl class="kv">
+          <div><dt class="mono quiet">Based in</dt><dd>{profile.location}</dd></div>
+          <div>
+            <dt class="mono quiet">Building now</dt>
+            <dd class="building"><a href={`/projects/${building.slug}`}>{building.name}</a><StatusBadge status={building.status} /></dd>
+          </div>
+          <div><dt class="mono quiet">GitHub</dt><dd><a href={profile.links.github} rel="me">{github} ↗</a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <ExperienceFlythrough />
+
+  <CertCarousel />
+
+  <section class="section edu" aria-labelledby="edu-title" data-edu>
+    <script is:inline>
+      // Pinned fly-in only on mouse/trackpad with motion allowed. Set before paint so the page does not jump.
+      matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches && document.currentScript.parentElement.classList.add('is-fly');
+    </script>
+    <div class="edu-pin">
+      <div class="container edu-head"><h2 id="edu-title" class="section-title">Education</h2></div>
+      <canvas class="orbit" data-orbit aria-hidden="true" data-school={edu.school} data-place={edu.location}></canvas>
+      <div class="edu-pos container" data-edu-card>
+        <article class="edu-card" data-tilt style={`--card: ${cardVar('sage')}`}>
+          <span class="shine" data-shine aria-hidden="true"></span>
+          <p class="mono quiet">{edu.start} – {edu.end} · {edu.location}</p>
+          <h3>{edu.degree}</h3>
+          <p class="school quiet">{edu.school}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .grid { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  @media (min-width: 56rem) { .grid { grid-template-columns: 30rem 1fr; } }
+  .name { font-size: clamp(2.75rem, 6vw, 4.75rem); letter-spacing: -0.045em; margin-bottom: 0.6rem; }
+  .headline { margin-bottom: 1.5rem; }
+  .about { font-size: clamp(1.05rem, 1.6vw, 1.2rem); max-width: 38rem; margin-bottom: 2rem; }
+  .kv { display: grid; gap: 0; margin: 0; max-width: 38rem; }
+  .kv > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding-block: 0.85rem; border-top: 1px solid var(--line); }
+  .kv > div:last-child { border-bottom: 1px solid var(--line); }
+  .kv dt { align-self: center; }
+  .kv dd { margin: 0; color: var(--ink); }
+  .kv a { color: var(--ink); text-decoration-color: var(--s3); }
+  .building { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  /* Education fly-in (src/scripts/edu-flyin.ts): from the whole solar system to Earth, then to the university, then
+     particles. Pinned and scroll-driven on mouse/trackpad (.is-fly), a still frame of the pin elsewhere. */
+  .orbit { display: block; width: 100%; height: clamp(18rem, 56vw, 28rem); }
+  .edu-pos { display: flex; justify-content: center; }
+  .edu:global(.is-fly) { height: 420vh; padding-block: 0; }
+  .edu:global(.is-fly) .edu-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .edu:global(.is-fly) .edu-head { position: relative; z-index: 1; padding-top: 6rem; }
+  .edu:global(.is-fly) .orbit { position: absolute; inset: 0; height: 100%; }
+  .edu:global(.is-fly) .edu-pos { position: absolute; left: 50%; bottom: 7vh; width: min(92vw, 40rem); padding: 0; transform: translate(-50%, 0); }
+  .edu:global(.is-fly.is-live) .edu-pos { opacity: 0; visibility: hidden; }
+  .edu-card { position: relative; overflow: hidden; width: min(100%, 40rem); max-width: 46rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--line); border-radius: var(--radius); background: var(--card, var(--s1)); transition: transform 0.6s var(--ease-out); will-change: transform; }
+  /* 3D tilt towards the mouse with a shine that follows it (src/scripts/tilt.ts). Only transform and opacity animate. */
+  .edu-card:global(.is-tilting) { transition: transform 0.12s linear; box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.55); border-color: color-mix(in srgb, var(--accent-fill) 35%, var(--line)); }
+  .shine { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent-fill) 22%, transparent), rgb(255 255 255 / 0.06) 18%, transparent 40%); transition: opacity 0.4s var(--ease-out); }
+  .edu-card:global(.is-tilting) .shine { opacity: 1; }
+  .edu-card > :not(.shine) { position: relative; }
+  .edu-card .mono { margin-bottom: 0.75rem; }
+  .edu-card h3 { font-size: clamp(1.3rem, 2.4vw, 1.75rem); line-height: 1.2; margin-bottom: 0.4rem; }
+  .school { margin: 0; }
+</style>
+
+<script>
+  import { initTilt } from '../scripts/tilt';
+  import { initEduFlyin } from '../scripts/edu-flyin';
+  document.querySelectorAll<HTMLElement>('[data-tilt]').forEach(initTilt);
+  // Education fly-in starts once the page is idle (it is far down the page).
+  const startEdu = () => document.querySelectorAll<HTMLElement>('[data-edu]').forEach((section) => {
+    const live = section.classList.contains('is-fly');
+    try { initEduFlyin(section, live); if (live) section.classList.add('is-live'); } catch { section.classList.remove('is-fly'); }
+  });
+  'requestIdleCallback' in window ? requestIdleCallback(startEdu, { timeout: 2000 }) : setTimeout(startEdu, 400);
+</script>

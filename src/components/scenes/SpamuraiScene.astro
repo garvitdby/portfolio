@@ -1,0 +1,76 @@
+---
+// Text messages are vectorised, scored by the Naive Bayes model and sorted into HAM or SPAM.
+const msgs = [
+  { y: 0, spam: false, w: 64 },
+  { y: 0, spam: true, w: 78 },
+  { y: 0, spam: false, w: 52 },
+  { y: 0, spam: true, w: 70 },
+];
+---
+<svg class="scene-svg" viewBox="0 0 400 250" role="img" aria-label="Animation: text messages flow into a vectoriser, a Naive Bayes model scores each one, and they are sorted into a ham inbox or a spam bin.">
+  <text class="lbl" x="20" y="30">MESSAGES</text>
+  <rect class="lane" x="20" y="40" width="96" height="170" rx="10" />
+
+  <g class="vec">
+    <rect class="panel" x="138" y="62" width="124" height="126" rx="12" />
+    <text class="lbl" x="152" y="82">VECTORISE</text>
+    {Array.from({ length: 6 }, (_, r) => Array.from({ length: 8 }, (_, c) => (
+      <rect class="cell" x={152 + c * 13} y={92 + r * 9} width="9" height="5" rx="1.5" style={`--d:${((r * 8 + c) * 37) % 100 / 100}s`} />
+    )))}
+    <rect class="nb" x="152" y="150" width="96" height="26" rx="13" />
+    <text class="nb-t" x="200" y="167" text-anchor="middle">NAIVE BAYES</text>
+  </g>
+
+  <g class="bin ham"><rect x="290" y="40" width="90" height="70" rx="10" /><text x="335" y="80" text-anchor="middle">HAM</text></g>
+  <g class="bin spam"><rect x="290" y="140" width="90" height="70" rx="10" /><text x="335" y="180" text-anchor="middle">SPAM</text></g>
+
+  {msgs.map((m, i) => (
+    <g class:list={['msg', m.spam ? 'to-spam' : 'to-ham']} style={`--i:${i}`}>
+      <rect x="30" y="112" width={m.w} height="22" rx="11" />
+      <rect class="txt" x="40" y="121" width={m.w - 22} height="4" rx="2" />
+    </g>
+  ))}
+  <text class="foot" x="200" y="232" text-anchor="middle">11 models compared · precision over 97%</text>
+</svg>
+
+<style>
+  .lbl { font: 600 9px var(--font-mono); fill: var(--muted); letter-spacing: 0.08em; }
+  .foot { font: 500 9px var(--font-mono); fill: var(--muted); letter-spacing: 0.04em; }
+  .lane { fill: none; stroke: var(--line); stroke-dasharray: 3 4; }
+  .panel { fill: var(--ground); stroke: var(--line); }
+  .cell { fill: var(--muted); opacity: 0.18; animation: blink 1.6s ease-in-out var(--d) infinite; }
+  @keyframes blink { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.7; } }
+  .nb { fill: var(--ink); }
+  .nb-t { font: 700 9px var(--font-mono); fill: var(--ground); letter-spacing: 0.1em; }
+  .bin rect { fill: var(--ground); stroke: var(--line); }
+  .bin text { font: 700 11px var(--font-mono); letter-spacing: 0.14em; fill: var(--body); }
+  .spam rect { stroke-dasharray: 4 3; }
+  .bin { transform-box: fill-box; transform-origin: center; }
+  .ham { animation: catch-ham 8s var(--ease-out) infinite; }
+  .spam { animation: catch-spam 8s var(--ease-out) infinite; }
+  @keyframes catch-ham { 0%, 14%, 20%, 64%, 70%, 100% { transform: scale(1); } 17%, 67% { transform: scale(1.05); } }
+  @keyframes catch-spam { 0%, 39%, 45%, 89%, 95%, 100% { transform: scale(1); } 42%, 92% { transform: scale(1.05); } }
+  /* Each message enters the lane, crosses the vectoriser and lands in its bin. One message every 2 s, 8 s loop. */
+  .msg { opacity: 0; animation: 8s var(--ease-out) calc(var(--i) * 2s - 8s) infinite; }
+  .msg rect { fill: var(--s1); stroke: var(--body); stroke-width: 1; }
+  .msg .txt { fill: var(--muted); stroke: none; }
+  .to-ham { animation-name: ham; }
+  .to-spam { animation-name: spam; }
+  .to-spam rect:first-child { stroke-dasharray: 3 2; }
+  @keyframes ham {
+    0% { opacity: 0; transform: translate(0, 70px); }
+    5% { opacity: 1; transform: translate(0, 0); }
+    10% { opacity: 1; transform: translate(130px, 0); }
+    12% { opacity: 0.6; transform: translate(130px, 0) scale(0.9); }
+    17% { opacity: 1; transform: translate(268px, -58px) scale(0.8); }
+    22%, 100% { opacity: 0; transform: translate(268px, -58px) scale(0.6); }
+  }
+  @keyframes spam {
+    0% { opacity: 0; transform: translate(0, 70px); }
+    5% { opacity: 1; transform: translate(0, 0); }
+    10% { opacity: 1; transform: translate(130px, 0); }
+    12% { opacity: 0.6; transform: translate(130px, 0) scale(0.9); }
+    17% { opacity: 1; transform: translate(268px, 42px) scale(0.8); }
+    22%, 100% { opacity: 0; transform: translate(268px, 42px) scale(0.6) rotate(8deg); }
+  }
+</style>

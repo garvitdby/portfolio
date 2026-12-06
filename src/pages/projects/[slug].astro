@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import ProjectScene from '../../components/ProjectScene.astro';
+import { cardVar, tintAt } from '../../lib/tint';
+import ArchitectureDetails from '../../components/ArchitectureDetails.astro';
+import { profile } from '../../data/profile';
+import { projects } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((p, index) => ({ params: { slug: p.slug }, props: { index } }));
+}
+
+const { index } = Astro.props;
+const p = projects[index];
+const prev = projects[(index - 1 + projects.length) % projects.length];
+const next = projects[(index + 1) % projects.length];
+---
+<Base title={`${p.name} · ${profile.name}`} description={p.tagline}>
+  <article class="section">
+    <div class="container">
+      <a class="back mono" href="/projects">← All projects</a>
+
+      <header class="head">
+        <div class="meta">
+          <span class="mono">{String(index + 1).padStart(2, '0')}</span>
+          <span class="mono">{p.category} · {p.year}</span>
+          <StatusBadge status={p.status} />
+        </div>
+        <h1 class="title">{p.name}</h1>
+        <p class="lede">{p.tagline}</p>
+        <div class="links">
+          {p.links.live && <a class="pill pill--ink" href={p.links.live}>Visit live site ↗</a>}
+          {p.links.repo && <a class="pill" href={p.links.repo}>View code on GitHub ↗</a>}
+          {!p.links.live && !p.links.repo && <p class="mono note">In development · no public link yet</p>}
+        </div>
+      </header>
+
+      <div class="art-panel" style={`--card: ${cardVar(tintAt(index))}`}><ProjectScene slug={p.slug} pipeline={p.architecture.pipeline} /></div>
+
+      <div class="body">
+        <section aria-labelledby="hl">
+          <h2 id="hl" class="eyebrow">Highlights</h2>
+          <ul class="highlights">{p.highlights.map((h) => <li>{h}</li>)}</ul>
+          <ArchitectureDetails architecture={p.architecture} open />
+        </section>
+        <aside class="side" aria-label="Project facts">
+          <h2 class="eyebrow">Stack</h2>
+          <ul class="chips">{p.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+          <dl class="facts mono">
+            <dt>Status</dt><dd>{p.status}</dd>
+            <dt>Category</dt><dd>{p.category}</dd>
+            <dt>Year</dt><dd>{p.year}</dd>
+          </dl>
+        </aside>
+      </div>
+
+      <nav class="pager" aria-label="More projects">
+        <a href={`/projects/${prev.slug}`}><span class="mono">← Previous</span>{prev.name}</a>
+        <a class="next" href={`/projects/${next.slug}`}><span class="mono">Next →</span>{next.name}</a>
+      </nav>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .back { display: inline-block; text-decoration: none; margin-bottom: 2.5rem; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+  .title { font-size: clamp(2.5rem, 7vw, 5.5rem); letter-spacing: -0.045em; }
+  .lede { font-size: clamp(1.1rem, 2vw, 1.35rem); max-width: 40rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.75rem 0 3rem; }
+  .note { margin: 0; }
+  .art-panel { max-width: 44rem; padding: clamp(1rem, 3vw, 2rem); border-radius: var(--radius); background: var(--card, var(--s1)); border: 1px solid var(--line); margin-bottom: 3.5rem; }
+  .body { display: grid; gap: 3rem; }
+  @media (min-width: 56rem) { .body { grid-template-columns: 1.6fr 1fr; } }
+  .highlights { padding-left: 1.1rem; margin: 0 0 1.5rem; }
+  .highlights li + li { margin-top: 0.6rem; }
+  .highlights li::marker { color: var(--muted); }
+  .side { align-self: start; position: sticky; top: 6rem; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 1rem; margin: 1.5rem 0 0; }
+  .facts dd { margin: 0; color: var(--body); }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+  .pager a { display: grid; gap: 0.4rem; color: var(--ink); text-decoration: none; font: 500 clamp(1.1rem, 2.4vw, 1.6rem)/1.2 var(--font-display); }
+  .pager .next { text-align: right; }
+</style>

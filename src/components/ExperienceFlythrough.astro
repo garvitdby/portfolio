@@ -1,0 +1,84 @@
+---
+import { experience } from '../data/experience';
+import { formatMonth } from '../lib/format';
+import { cardVar, tintAt } from '../lib/tint';
+---
+<section class="xp" aria-labelledby="xp-title" data-fly style={`--n:${experience.length}`}>
+  <div class="sticky">
+    <div class="container">
+      <h2 id="xp-title" class="section-title">Experience</h2>
+    </div>
+    <div class="scene">
+      <div class="runway" data-runway>
+        <ol class="cards">
+          {experience.map((e, i) => (
+            <li class="slot" data-card style={`--i:${i}`}>
+              <span class="tag tag-l mono quiet" aria-hidden="true">{e.role}</span>
+              <span class="tag tag-r mono quiet" aria-hidden="true">{formatMonth(e.start)} – {formatMonth(e.end)}</span>
+              <article class="xcard" style={`--card: ${cardVar(tintAt(i + 4))}`}>
+                <p class="mono when quiet">
+                  <time datetime={e.start}>{formatMonth(e.start)}</time> – <time datetime={e.end}>{formatMonth(e.end)}</time> · {e.location}
+                </p>
+                <h3>{e.org}</h3>
+                <p class="role">{e.role}</p>
+                <ul class="pts">{e.points.map((pt) => <li>{pt}</li>)}</ul>
+              </article>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .xp { position: relative; padding-block: clamp(4rem, 9vw, 6rem); }
+  .scene { width: min(100% - 2.5rem, var(--container)); margin: 2rem auto 0; }
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
+  .tag { display: none; }
+  .xcard { padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--line); border-radius: var(--radius); background: var(--card, var(--s1)); }
+  .when { margin-bottom: 0.9rem; }
+  .xcard h3 { font-size: clamp(1.4rem, 2.6vw, 2rem); margin-bottom: 0.25rem; }
+  .role { color: var(--ink); font-weight: 600; margin-bottom: 1rem; }
+  .pts { margin: 0; padding-left: 1.1rem; }
+  .pts li + li { margin-top: 0.45rem; }
+  .pts li::marker { color: var(--muted); }
+
+  /*
+   * Desktop: the runway. One long sheet tilted away from the viewer (orange edges, fading into the distance) with the
+   * cards lying on it. Scrolling slides the sheet towards you, each card lifts up to face you as it arrives, then
+   * slides out at the bottom. Labels with leader lines sit beside each card. Set up by src/scripts/flythrough.ts.
+   */
+  .xp:global(.is-fly) { padding: 0; }
+  .xp:global(.is-fly) .sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; grid-template-rows: auto 1fr; padding-top: 6.5rem; }
+  .xp:global(.is-fly) .scene { position: relative; width: 100%; margin: 0; perspective: 1100px; perspective-origin: 50% 0%; }
+  .xp:global(.is-fly) .runway {
+    --slot: 560px;
+    --pad: 380px; /* runway below the first card, so the focused card sits mid-screen */
+    position: absolute; left: 50%; bottom: 0; width: min(40rem, 52vw); height: calc(var(--n) * var(--slot) + var(--pad) + 100vh);
+    transform-origin: 50% 100%; transform-style: preserve-3d; will-change: transform;
+  }
+  /* The sheet itself (on a pseudo-element, so its fade doesn't clip the side labels). */
+  .xp:global(.is-fly) .runway::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to top, color-mix(in srgb, var(--ink) 6%, var(--ground)), color-mix(in srgb, var(--ink) 3%, transparent) 60%, transparent);
+    border-inline: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+    -webkit-mask-image: linear-gradient(to top, transparent, #000 12%, #000 50%, transparent 85%); mask-image: linear-gradient(to top, transparent, #000 12%, #000 50%, transparent 85%);
+  }
+  .xp:global(.is-fly) .cards { display: block; height: 100%; transform-style: preserve-3d; }
+  .xp:global(.is-fly) .slot { position: absolute; left: 1.5rem; right: 1.5rem; bottom: calc(var(--i) * var(--slot) + var(--pad)); transform-origin: 50% 100%; transform-style: preserve-3d; will-change: transform, opacity; }
+  .xp:global(.is-fly) .xcard { box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.55); border-color: color-mix(in srgb, var(--ink) 14%, var(--line)); }
+  @media (min-width: 72rem) {
+    .xp:global(.is-fly) .tag { display: block; position: absolute; top: 1.4rem; width: 12rem; }
+    .xp:global(.is-fly) .tag-l { right: calc(100% + 4.5rem); text-align: right; }
+    .xp:global(.is-fly) .tag-r { left: calc(100% + 4.5rem); }
+    .xp:global(.is-fly) .tag::after { content: ""; position: absolute; top: 0.5em; width: 3.5rem; height: 1px; background: color-mix(in srgb, var(--ink) 30%, transparent); }
+    .xp:global(.is-fly) .tag-l::after { left: calc(100% + 0.5rem); }
+    .xp:global(.is-fly) .tag-r::after { right: calc(100% + 0.5rem); }
+  }
+</style>
+
+<script>
+  import { initFlythrough } from '../scripts/flythrough';
+  document.querySelectorAll<HTMLElement>('[data-fly]').forEach(initFlythrough);
+</script>

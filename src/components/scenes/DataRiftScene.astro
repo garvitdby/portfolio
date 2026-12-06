@@ -1,0 +1,44 @@
+---
+// 18 nations as bars, an R&D-vs-patents scatter with its trend line, and dashboard tiles coming together.
+const bars = Array.from({ length: 18 }, (_, i) => 18 + Math.round(((Math.sin(i * 1.7) + 1) / 2) * 58 + (i % 4) * 4));
+const dots = [[214, 168], [232, 154], [246, 160], [260, 138], [274, 142], [288, 120], [302, 124], [318, 104], [332, 98], [348, 84], [362, 78]];
+---
+<svg class="scene-svg" viewBox="0 0 400 250" role="img" aria-label="Animation: bars for 18 nations grow, an R&D against patents scatter plot fills in with a rising trend line, and dashboard tiles slide into place.">
+  <rect class="panel" x="20" y="20" width="170" height="150" rx="10" />
+  <text class="lbl" x="34" y="38">18 NATIONS</text>
+  {bars.map((h, i) => (
+    <rect class="bar" x={34 + i * 8} y={156 - h} width="5" height={h} rx="1.5" style={`--i:${i}`} />
+  ))}
+
+  <rect class="panel" x="200" y="20" width="180" height="150" rx="10" />
+  <text class="lbl" x="214" y="38">R&amp;D × PATENTS</text>
+  <path class="axis" d="M210 176V50M210 176H372" transform="translate(0 -14)" />
+  {dots.map(([x, y], i) => <circle class="dot" cx={x} cy={y} r="3" style={`--i:${i}`} />)}
+  <path class="trend" d="M212 170L366 72" />
+
+  {['GDP vs GNP', 'JOB MARKETS', 'PAY GAP'].map((t, i) => (
+    <g class="tile" style={`--i:${i}`}>
+      <rect x={20 + i * 124} y="184" width="112" height="44" rx="8" />
+      <text x={32 + i * 124} y="202">{t}</text>
+      <rect class="spark" x={32 + i * 124} y="212" width={40 + i * 14} height="4" rx="2" />
+    </g>
+  ))}
+</svg>
+
+<style>
+  .lbl { font: 600 9px var(--font-mono); fill: var(--muted); letter-spacing: 0.08em; }
+  .panel { fill: var(--ground); stroke: var(--line); }
+  .bar { fill: var(--body); opacity: 0.75; transform-box: fill-box; transform-origin: bottom; animation: grow 7s var(--ease-out) calc(var(--i) * 0.05s) infinite; }
+  @keyframes grow { 0% { transform: scaleY(0.05); } 18%, 88% { transform: scaleY(1); } 100% { transform: scaleY(0.05); } }
+  .axis { fill: none; stroke: var(--line); }
+  .dot { fill: var(--ink); opacity: 0; transform-box: fill-box; transform-origin: center; animation: pop 7s var(--ease-out) calc(0.6s + var(--i) * 0.12s) infinite; }
+  @keyframes pop { 0% { opacity: 0; transform: scale(0); } 6%, 80% { opacity: 0.85; transform: scale(1); } 90%, 100% { opacity: 0; transform: scale(0.6); } }
+  /* The trend line draws from left to right by scaling from its start (transform only). */
+  .trend { fill: none; stroke: var(--accent-fill); stroke-width: 1.5; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: left bottom; animation: reveal 7s var(--ease-out) infinite; }
+  @keyframes reveal { 0%, 30% { opacity: 0; transform: scale(0); } 32% { opacity: 1; } 52%, 86% { opacity: 1; transform: scale(1); } 92%, 100% { opacity: 0; transform: scale(1); } }
+  .tile { opacity: 0; animation: tile 7s var(--ease-out) calc(var(--i) * 0.2s) infinite; }
+  .tile rect:first-child { fill: var(--s1); stroke: var(--line); }
+  .tile text { font: 600 8.5px var(--font-mono); fill: var(--body); letter-spacing: 0.08em; }
+  .spark { fill: var(--muted); opacity: 0.5; }
+  @keyframes tile { 0%, 40% { opacity: 0; transform: translateY(12px); } 50%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+</style>

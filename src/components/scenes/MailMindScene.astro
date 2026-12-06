@@ -1,0 +1,68 @@
+---
+// Mail arrives, is searched, summarised, and turned into a calendar slot and a Slack alert.
+const rows = [0, 1, 2, 3];
+const query = 'invoice';
+---
+<svg class="scene-svg" viewBox="0 0 400 250" role="img" aria-label="Animation: new emails arrive in an inbox, a full-text search finds one, it is summarised into a single line, and it becomes a calendar slot and a Slack alert.">
+  <defs>
+    <clipPath id="mm-clip"><rect x="20" y="44" width="200" height="116" /></clipPath>
+  </defs>
+  <rect class="panel" x="20" y="20" width="200" height="140" rx="10" />
+  <g clip-path="url(#mm-clip)">
+    <g class="list">
+      {[-1, ...rows].map((r) => (
+        <g transform={`translate(0 ${48 + r * 26})`}>
+          <rect class="env" x="34" y="0" width="22" height="15" rx="2" />
+          <path class="env-flap" d="M34 1 L45 9 L56 1" />
+          <rect class="bar" x="66" y="2" width={r === 1 ? 120 : 96 - (r + 1) * 9} height="4" rx="2" />
+          <rect class="bar dim" x="66" y="10" width={70 + ((r + 2) % 3) * 18} height="3" rx="1.5" />
+        </g>
+      ))}
+    </g>
+    <rect class="match" x="28" y="96" width="184" height="24" rx="6" />
+  </g>
+  <text class="lbl" x="34" y="38">INBOX</text>
+
+  <rect class="search" x="20" y="174" width="200" height="30" rx="15" />
+  <text class="q-icon" x="34" y="193">⌕</text>
+  <text class="q" x="50" y="193">{query}</text>
+  <rect class="q-cover" x="48" y="181" width={query.length * 7.6 + 4} height="17" style={`--w:${query.length * 7.6 + 4}px; --n:${query.length}`} />
+
+  <rect class="panel" x="240" y="20" width="140" height="102" rx="10" />
+  <text class="lbl" x="254" y="38">SUMMARY</text>
+  {[0, 1, 2].map((i) => <rect class="sum" x="254" y={52 + i * 12} width={112 - i * 14} height="5" rx="2.5" style={`--i:${i}`} />)}
+  <rect class="sum-one" x="254" y="52" width="112" height="7" rx="3.5" />
+
+  <g class="chip a"><rect x="240" y="136" width="140" height="28" rx="14" /><text x="258" y="154">CALENDAR SLOT</text></g>
+  <g class="chip b"><rect x="240" y="174" width="140" height="28" rx="14" /><text x="258" y="192">SLACK ALERT</text></g>
+</svg>
+
+<style>
+  .panel { fill: var(--ground); stroke: var(--line); }
+  .lbl { font: 600 9px var(--font-mono); fill: var(--muted); letter-spacing: 0.08em; }
+  .env { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+  .env-flap { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+  .bar { fill: var(--body); opacity: 0.55; }
+  .bar.dim { fill: var(--muted); opacity: 0.4; }
+  /* New mail slides in at the top every cycle and pushes the list down one row. */
+  .list { animation: arrive 6s var(--ease-out) infinite; }
+  @keyframes arrive { 0% { transform: translateY(0); } 10%, 100% { transform: translateY(26px); } }
+  .match { fill: var(--accent-soft); stroke: var(--accent-fill); stroke-width: 1; opacity: 0; animation: match 6s linear infinite; }
+  @keyframes match { 0%, 30% { opacity: 0; } 34%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+  .search { fill: var(--s1); stroke: var(--line); }
+  .q-icon { font: 14px var(--font-mono); fill: var(--muted); }
+  .q { font: 500 11px var(--font-mono); fill: var(--ink); }
+  /* A cover slides right one letter at a time, so the query types out, then covers it again for the next loop. */
+  .q-cover { fill: var(--s1); animation: type 6s linear infinite; }
+  @keyframes type { 0%, 12% { transform: translateX(0); } 28% { transform: translateX(var(--w)); } 92% { transform: translateX(var(--w)); } 93%, 100% { transform: translateX(0); } }
+  .sum { fill: var(--muted); opacity: 0.5; transform-box: fill-box; transform-origin: left center; animation: squeeze 6s var(--ease-out) infinite; }
+  @keyframes squeeze { 0%, 40% { opacity: 0.5; transform: scaleX(1); } 52%, 92% { opacity: 0; transform: scaleX(0.2); } 100% { opacity: 0.5; transform: scaleX(1); } }
+  .sum-one { fill: var(--accent-fill); opacity: 0; transform-box: fill-box; transform-origin: left center; animation: one 6s var(--ease-out) infinite; }
+  @keyframes one { 0%, 48% { opacity: 0; transform: scaleX(0.3); } 56%, 90% { opacity: 1; transform: scaleX(1); } 96%, 100% { opacity: 0; } }
+  .chip { opacity: 0; }
+  .chip rect { fill: var(--s1); stroke: var(--line); }
+  .chip text { font: 600 9px var(--font-mono); fill: var(--body); letter-spacing: 0.08em; }
+  .chip.a { animation: chip 6s var(--ease-out) infinite; }
+  .chip.b { animation: chip 6s var(--ease-out) 0.35s infinite; }
+  @keyframes chip { 0%, 60% { opacity: 0; transform: translateX(10px); } 66%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+</style>

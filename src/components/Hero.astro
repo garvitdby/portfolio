@@ -7,65 +7,136 @@ interface Props {
   portrait: Awaited<ReturnType<typeof getPortrait>>;
 }
 const { portrait } = Astro.props;
+// The grain mask only needs the outline, so it uses the smallest size (one small extra download, never the LCP one).
+const maskSrc = portrait.srcSet.values[0]?.url ?? portrait.src;
 
-// Colour the "AI" in the headline; fall back to plain text if the wording changes.
-const parts = profile.headline.split('AI');
+// Name intro (src/scripts/name-intro.ts): GD → Ga Du → … → Garvit Dubey.
+const words = profile.name.split(' ').map((w) => [...w]);
 const socials = [
   { href: profile.links.linkedin, label: 'LinkedIn' },
   { href: profile.links.github, label: 'GitHub' },
   { href: profile.links.x, label: 'X' },
 ];
 ---
-<section class="hero">
-  <div class="container hero-grid">
-    <div class="copy">
-      <h1 class="name">{profile.name}</h1>
-      <p class="headline">
-        {parts.length === 2 ? <>{parts[0]}<span class="accent">AI</span>{parts[1]}</> : profile.headline}
-      </p>
-      <p class="lede">{profile.supportingLine}</p>
-      <div class="ctas">
-        <a class="btn btn-primary" href="#projects">View projects</a>
-        <a class="btn" href={profile.resumePdf}>Resume (PDF)</a>
-      </div>
-      <ul class="social">
-        {socials.map((s) => <li><a href={s.href} rel="me">{s.label}</a></li>)}
-      </ul>
-      <RecruiterPanel />
-    </div>
-    <div class="portrait">
+<section class="hero" data-hero>
+  <canvas class="backdrop" aria-hidden="true" data-backdrop></canvas>
+  <div class="container stage">
+    <div class="portrait" data-glyph-portrait>
       <img
         src={portrait.src}
         srcset={portrait.srcSet.attribute}
         sizes={PORTRAIT_SIZES}
-        width="960"
-        height="960"
+        width="920"
+        height="930"
         alt={`Portrait of ${profile.name}`}
         loading="eager"
         fetchpriority="high"
         decoding="async"
       />
+      <span class="grain" aria-hidden="true" style={`--cut: url(${maskSrc})`}></span>
+      <canvas aria-hidden="true"></canvas>
     </div>
+    <h1 class="name">
+      <span class="sr-only">{profile.name}</span>
+      <span class="letters" aria-hidden="true">
+        {words.map((w, wi) => (
+          <Fragment>
+            {wi > 0 && ' '}
+            <span class="word">{w.map((c) => <span class="ch">{c}</span>)}</span>
+          </Fragment>
+        ))}
+      </span>
+    </h1>
+    <script is:inline>matchMedia('(prefers-reduced-motion: reduce)').matches || document.currentScript.previousElementSibling.classList.add('intro');</script>
+    <p class="lede glitch" data-text={profile.supportingLine}>{profile.supportingLine}</p>
+    <div class="ctas">
+      <a class="pill pill--ink" href="#projects">View projects</a>
+      <a class="pill" href={profile.resumePdf}>Resume (PDF)</a>
+    </div>
+    <ul class="social">
+      {socials.map((s) => <li><a href={s.href} rel="me">{s.label}</a></li>)}
+    </ul>
+    <RecruiterPanel />
+    <canvas class="build" aria-hidden="true" data-build></canvas>
   </div>
 </section>
 
 <style>
-  .hero { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(2.5rem, 7vw, 5.5rem); }
-  .hero::before { content: ''; position: absolute; z-index: -1; top: -20%; right: -10%; width: 60rem; height: 40rem; background: radial-gradient(closest-side, var(--accent-soft), transparent); pointer-events: none; }
-  .hero-grid { display: grid; gap: 2.5rem; align-items: center; }
-  .name { font-size: clamp(2.5rem, 7vw, 4.5rem); font-weight: 800; letter-spacing: -0.035em; margin-bottom: 0.25em; }
-  .headline { font-size: clamp(1.25rem, 2.6vw, 1.75rem); font-weight: 600; margin-bottom: 0.5rem; }
-  .accent { color: var(--accent); }
-  .lede { color: var(--muted); font-size: 1.125rem; margin-bottom: 1.75rem; }
-  .ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem; }
-  .social { display: flex; gap: 1.25rem; list-style: none; padding: 0; margin: 0 0 1.75rem; }
-  .social a { color: var(--muted); text-decoration: none; font-weight: 500; }
-  .social a:hover { color: var(--accent); }
-  .portrait { position: relative; justify-self: center; width: 15rem; max-width: 70vw; order: -1; }
-  .portrait::before { content: ''; position: absolute; inset: 0; transform: translate(0.9rem, 0.9rem); border: 2px solid var(--accent); border-radius: 1.75rem; opacity: 0.5; }
-  .portrait img { position: relative; width: 100%; border-radius: 1.75rem; background: var(--surface-2); box-shadow: 0 24px 60px -20px color-mix(in srgb, var(--accent) 45%, transparent); }
-  @media (min-width: 56rem) {
-    .hero-grid { grid-template-columns: 1.15fr 0.85fr; gap: 4rem; }
-    .portrait { width: 26rem; order: 0; }
+  .hero { position: relative; padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 7vw, 5rem); overflow-x: clip; }
+  /* Agents-building backdrop + grain (src/scripts/agent-backdrop.ts). Fades in once it starts, fades out at the bottom. */
+  .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease-out); -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); }
+  .hero:global(.has-backdrop) .backdrop { opacity: 1; }
+  /* Agents rebuilding the portrait and the name in pixel blocks (src/scripts/build-overlay.ts). */
+  .build { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+  .stage { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .portrait { position: relative; width: min(72vw, 24rem); aspect-ratio: 920 / 930; }
+  .portrait img, .portrait canvas { width: 100%; height: 100%; -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent); mask-image: linear-gradient(to bottom, #000 72%, transparent); }
+  /* Fine film grain on the portrait only: masked to the cut-out's own shape and the same bottom fade. The texture
+     jumps a few px 8 times a second on mouse/trackpad devices (transform only), still elsewhere. */
+  .grain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0.32; mix-blend-mode: overlay;
+    -webkit-mask-image: var(--cut), linear-gradient(to bottom, #000 72%, transparent); mask-image: var(--cut), linear-gradient(to bottom, #000 72%, transparent);
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .grain::before { content: ""; position: absolute; inset: -12%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='2.6 0 0 0 -0.8 2.6 0 0 0 -0.8 2.6 0 0 0 -0.8 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .grain::before { animation: grain-shift 0.5s steps(1) infinite; }
   }
+  @keyframes grain-shift { 0% { transform: translate(0, 0); } 25% { transform: translate(-4%, 3%); } 50% { transform: translate(3%, -5%); } 75% { transform: translate(-6%, -2%); } }
+  /* Maths-symbol hover layer, drawn only around the cursor (src/scripts/glyph-portrait.ts). */
+  .portrait canvas { position: absolute; inset: 0; pointer-events: none; }
+  .name { position: relative; margin: -2rem 0 1rem; font: 700 clamp(2.25rem, 12vw, 7rem)/0.95 var(--font-name); letter-spacing: -0.03em; color: var(--ink); }
+  .word { display: inline-block; white-space: nowrap; }
+  .ch { display: inline-block; }
+  /* Intro: hidden until the script places "GD". Failsafe shows the name after 4 s if the script never runs. */
+  .name:global(.intro) .ch { opacity: 0; animation: show 0s 5.5s forwards; }
+  .name:global(.is-run) .ch { animation: none; transition: transform 0.38s var(--ease-out), opacity 0.25s var(--ease-out); }
+  .name:global(.is-run) .ch:global(.is-on) { opacity: 1; }
+  .name .ch:global(.is-new) { color: var(--accent-fill); } /* owner: the newest letter of the name intro stays orange */
+  @keyframes show { to { opacity: 1; } }
+
+  .lede { position: relative; color: var(--muted); font-size: 1.05rem; margin-bottom: 1.75rem; }
+  /* Tagline waits for the name, then glitches in, and again on hover. Transform and opacity only. */
+  .glitch::before, .glitch::after { content: attr(data-text); content: attr(data-text) / ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+  .glitch::before { color: var(--accent-fill); clip-path: inset(0 0 55% 0); }
+  .glitch::after { color: #3d6bff; clip-path: inset(50% 0 0 0); }
+  .name:global(.intro) ~ .glitch { opacity: 0; animation: show 0s 5.5s forwards; }
+  .name:global(.is-done) ~ .glitch { animation: glitch-flicker 0.6s steps(1) both; }
+  .name:global(.is-done) ~ .glitch::before { animation: glitch-a 0.6s steps(1); }
+  .name:global(.is-done) ~ .glitch::after { animation: glitch-b 0.6s steps(1); }
+  .name ~ .glitch:hover::before { animation: glitch-a 0.45s steps(1); }
+  .name ~ .glitch:hover::after { animation: glitch-b 0.45s steps(1); }
+  @keyframes glitch-flicker { 0% { opacity: 0; } 15% { opacity: 1; } 30% { opacity: 0.25; } 45% { opacity: 1; } 60% { opacity: 0.6; } 75%, 100% { opacity: 1; } }
+  @keyframes glitch-a { 0% { opacity: 1; transform: translateX(-4px); } 25% { transform: translateX(3px); } 50% { transform: translateX(-2px); } 75% { transform: translateX(5px); } 100% { opacity: 0; transform: none; } }
+  @keyframes glitch-b { 0% { opacity: 1; transform: translateX(4px); } 25% { transform: translateX(-3px); } 50% { transform: translateX(2px); } 75% { transform: translateX(-5px); } 100% { opacity: 0; transform: none; } }
+  .ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-bottom: 1.25rem; }
+  .social { display: flex; gap: 1.25rem; list-style: none; padding: 0; margin: 0 0 1.5rem; }
+  .social a { color: var(--muted); text-decoration: none; font-weight: 500; }
 </style>
+
+<script>
+  import { initGlyphPortrait } from '../scripts/glyph-portrait';
+  import { initAgentBackdrop } from '../scripts/agent-backdrop';
+  import { initNameIntro } from '../scripts/name-intro';
+  import { initBuildOverlay } from '../scripts/build-overlay';
+
+  document.querySelectorAll<HTMLElement>('.name.intro').forEach(initNameIntro);
+
+  // Desktop pointer only, motion allowed, and only after the page has loaded (keeps LCP on the <img>).
+  const ok = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = () => {
+    document.querySelectorAll<HTMLElement>('[data-glyph-portrait]').forEach(async (root) => {
+      const img = root.querySelector('img')!;
+      await img.decode().catch(() => {});
+      try { initGlyphPortrait(root); } catch { /* keep the plain image */ }
+      const hero = root.closest<HTMLElement>('[data-hero]');
+      const build = hero?.querySelector<HTMLCanvasElement>('[data-build]');
+      if (hero && build) try { initBuildOverlay(hero, build); } catch { /* no build overlay */ }
+    });
+    document.querySelectorAll<HTMLElement>('[data-hero]').forEach((hero) => {
+      try { initAgentBackdrop(hero, hero.querySelector<HTMLCanvasElement>('[data-backdrop]')!); } catch { /* no backdrop */ }
+    });
+  };
+  if (ok) {
+    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 300));
+    document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true });
+  }
+</script>

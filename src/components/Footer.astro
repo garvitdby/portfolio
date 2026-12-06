@@ -1,35 +1,91 @@
 ---
+import '@fontsource/special-elite/400.css';
 import { profile } from '../data/profile';
+import { contact } from '../data/contact';
 
 const year = new Date().getFullYear();
 const socials = [
+  { href: profile.links.github, label: 'GitHub' },
   { href: profile.links.linkedin, label: 'LinkedIn' },
   { href: profile.links.x, label: 'X' },
-  { href: profile.links.github, label: 'GitHub' },
 ];
+const ruler = '0123456789'.repeat(12);
 ---
+<section id="contact" class="cta section" aria-labelledby="cta-title">
+  <div class="container cta-grid">
+    <div>
+      <h2 id="cta-title" class="cta-title">Have a data or AI problem worth building for?</h2>
+      <div class="email-row">
+        <a class="pill pill--ink" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <button class="pill" type="button" data-copy={profile.email} data-fallback={`mailto:${profile.email}`} aria-live="polite" hidden>Copy</button>
+      </div>
+    </div>
+    <form class="notepad" data-notepad data-endpoint={contact.endpoint} data-site-key={contact.turnstileSiteKey} data-to={profile.email} novalidate>
+      <div class="pad-top">
+        <span class="mono">Note to {profile.name.split(' ')[0]}</span>
+        <button class="sound mono" type="button" aria-pressed="true" data-sound>Sound on</button>
+      </div>
+      <label class="sr-only" for="np-message">Your message</label>
+      <textarea id="np-message" name="message" rows="7" maxlength="5000" placeholder="Tell me about the problem…" required></textarea>
+      <div class="pad-bottom">
+        <label class="sr-only" for="np-email">Your email</label>
+        <input id="np-email" name="email" type="email" autocomplete="email" placeholder="Your email, so I can reply" required />
+        <button class="pill pill--ink" type="submit">Send</button>
+      </div>
+      <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <div data-turnstile></div>
+      <p class="status mono" role="status" data-status></p>
+    </form>
+  </div>
+</section>
+
 <footer class="site-footer">
   <div class="container">
-    <p class="eyebrow">Contact</p>
-    <h2 class="title">Get in touch</h2>
-    <div class="email-row">
+    <div class="row">
       <a class="email" href={`mailto:${profile.email}`}>{profile.email}</a>
-      <button class="btn btn-sm" type="button" data-copy={profile.email} data-fallback={`mailto:${profile.email}`} aria-live="polite" hidden>Copy</button>
+      <ul class="social">
+        {socials.map((s) => <li><a href={s.href} rel="me">{s.label}</a></li>)}
+      </ul>
     </div>
-    <ul class="social">
-      {socials.map((s) => <li><a href={s.href} rel="me">{s.label}</a></li>)}
-    </ul>
-    <p class="fine">© {year} {profile.name}</p>
+    <div class="row mono">
+      <span>{profile.location}</span>
+      <span>© {year} {profile.name}</span>
+    </div>
   </div>
+  <div class="ruler mono" aria-hidden="true" data-digits={ruler}></div>
 </footer>
 
 <style>
-  .site-footer { border-top: 1px solid var(--border); padding-block: clamp(3rem, 7vw, 5rem) 2rem; background: linear-gradient(to bottom, var(--bg), var(--accent-soft)); }
-  .title { font-size: clamp(1.75rem, 3.5vw, 2.5rem); }
-  .email-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; }
-  .email { font-size: clamp(1.1rem, 2.5vw, 1.35rem); font-weight: 600; }
-  .social { display: flex; gap: 1.25rem; list-style: none; padding: 0; margin: 0 0 2.5rem; }
-  .social a { color: var(--muted); text-decoration: none; }
-  .social a:hover { color: var(--text); }
-  .fine { color: var(--muted); font-size: 0.875rem; margin: 0; }
+  .cta { border-top: 1px solid var(--line); }
+  .cta-grid { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 60rem) { .cta-grid { grid-template-columns: 1.1fr 1fr; gap: 4rem; } }
+  .cta-title { font-size: clamp(2.25rem, 6vw, 4.75rem); max-width: 16ch; }
+
+  /* Notepad: ruled paper, typed in a typewriter face. */
+  .notepad { position: relative; padding: 1.1rem 1.25rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--s1); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6); }
+  .pad-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+  .sound { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.65rem; cursor: pointer; }
+  .sound[aria-pressed='false'] { opacity: 0.6; }
+  .notepad textarea { display: block; width: 100%; min-height: 12.6rem; resize: vertical; border: 0; outline: 0; padding: 0 0.25rem; background: transparent repeating-linear-gradient(to bottom, transparent 0 calc(1.8rem - 1px), color-mix(in srgb, var(--line) 70%, transparent) calc(1.8rem - 1px) 1.8rem); background-attachment: local; color: var(--ink); font: 400 1.05rem/1.8rem var(--font-type); caret-color: var(--accent-fill); }
+  .notepad textarea::placeholder { color: var(--muted); }
+  .notepad:focus-within { border-color: var(--s3); }
+  .pad-bottom { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
+  .pad-bottom input { flex: 1 1 14rem; min-width: 0; font: 400 0.95rem var(--font-type); padding: 0.7rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--ground); color: var(--ink); }
+  .pad-bottom input:focus-visible, .notepad textarea:focus-visible { outline: 2px solid var(--accent-fill); outline-offset: 2px; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .status { min-height: 1em; margin: 0.75rem 0 0; text-transform: none; }
+  .email-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 2rem; }
+  .site-footer { border-top: 1px solid var(--line); padding-top: 2rem; overflow: hidden; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+  .email { font: 500 1.1rem/1.2 var(--font-display); color: var(--ink); text-decoration: none; }
+  .social { display: flex; gap: 1.25rem; list-style: none; padding: 0; margin: 0; }
+  .social a { color: var(--body); text-decoration: none; }
+  /* Decorative digits drawn from an attribute, so they are not page text (no contrast audit, not read out). */
+  .ruler { white-space: nowrap; overflow: hidden; letter-spacing: 0.6em; font-size: 0.7rem; color: var(--s3); padding-block: 1rem; border-top: 1px solid var(--line); }
+  .ruler::before { content: attr(data-digits); }
 </style>
+
+<script>
+  import { initNotepad } from '../scripts/notepad';
+  document.querySelectorAll<HTMLFormElement>('[data-notepad]').forEach(initNotepad);
+</script>
