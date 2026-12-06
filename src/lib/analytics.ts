@@ -7,3 +7,11 @@ export function beaconConfig(token: string, isProd: boolean): string | null {
   if (!isProd || !TOKEN_PATTERN.test(t)) return null;
   return JSON.stringify({ token: t });
 }
+
+/** The only host that counts visits. Local previews and test runs (localhost, 127.0.0.1) never load the beacon. */
+export const ANALYTICS_HOST = 'garvitdubey.me';
+
+/** True only on the live site. */
+export function isAnalyticsHost(hostname: string): boolean {
+  return hostname === ANALYTICS_HOST;
+}

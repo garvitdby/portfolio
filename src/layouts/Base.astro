@@ -7,7 +7,7 @@ import Footer from '../components/Footer.astro';
 import { profile } from '../data/profile';
 import { searchTitle } from '../lib/search-keys';
 import { analytics } from '../data/analytics';
-import { beaconConfig } from '../lib/analytics';
+import { ANALYTICS_HOST, beaconConfig } from '../lib/analytics';
 
 interface Props {
   title?: string;
@@ -130,6 +130,17 @@ const beacon = beaconConfig(analytics.token, import.meta.env.PROD);
         else addEventListener('load', idle, { once: true });
       }
     </script>
-    {beacon && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={beacon}></script>}
+    {beacon && (
+      <script is:inline define:vars={{ beacon, host: ANALYTICS_HOST }}>
+        // Cloudflare Web Analytics, loaded only on the live site so local previews and test runs are never counted.
+        if (location.hostname === host) {
+          const s = document.createElement('script');
+          s.defer = true;
+          s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+          s.dataset.cfBeacon = beacon;
+          document.body.append(s);
+        }
+      </script>
+    )}
   </body>
 </html>
