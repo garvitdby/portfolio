@@ -54,6 +54,7 @@
   const openers = document.querySelectorAll<HTMLButtonElement>('[data-search-open]');
   let pagefind: Promise<Pagefind | null> | null = null;
   let opener: HTMLElement | null = null;
+  let shown = false; // true once a result list (or "Nothing found") has rendered
 
   // Loaded on first open only. In `npm run dev` there is no index, so this resolves to null.
   function load() {
@@ -96,11 +97,14 @@
       return li;
     }));
     status.textContent = items.length ? `${items.length} result${items.length === 1 ? '' : 's'}` : `Nothing found for “${query}”`;
+    shown = true;
   }
 
   async function search() {
     const query = input.value.trim();
     if (!query) { list.replaceChildren(); status.textContent = ''; return; }
+    // The first search downloads the index, which can take a few seconds on a slow connection.
+    if (!shown) status.textContent = 'Searching…';
     const pf = await load();
     if (!pf) { status.textContent = 'Search works after npm run build'; return; }
     const found = await pf.debouncedSearch(query, {}, 120);
