@@ -7,6 +7,9 @@ describe('buildNav', () => {
     expect(buildNav({ hasPosts: false }).map((n) => n.label)).toEqual(['Home', 'Projects', 'About', 'Resume']);
     expect(buildNav({ hasPosts: true }).map((n) => n.label)).toEqual(['Home', 'Projects', 'Writing', 'About', 'Resume']);
   });
+  it('links to the built URLs, which end in "/"', () => {
+    for (const n of buildNav({ hasPosts: true })) expect(n.href, n.label).toMatch(/\/$/);
+  });
 });
 
 describe('isCurrent', () => {

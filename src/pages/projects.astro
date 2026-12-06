@@ -52,7 +52,7 @@ const counts = categories.map((c) => ({ name: c, n: projects.filter((p) => p.cat
                 {others.map((p) => (
                   <tr data-item data-slug={p.slug} data-category={p.category} data-hay={projectHaystack(p)}>
                     <td class="mono">{p.year}</td>
-                    <td><a href={`/projects/${p.slug}`}>{p.name}</a></td>
+                    <td><a href={`/projects/${p.slug}/`}>{p.name}</a></td>
                     <td>{p.category}</td>
                     <td class="mono">{p.stack.slice(0, 3).join(' · ')}</td>
                   </tr>
@@ -73,7 +73,7 @@ const counts = categories.map((c) => ({ name: c, n: projects.filter((p) => p.cat
                   <dt>Year</dt><dd>{p.year}</dd>
                 </dl>
                 <ul class="stack">{p.stack.map((s) => <li class="chip">{s}</li>)}</ul>
-                <a class="pill" href={`/projects/${p.slug}`}>Open project →</a>
+                <a class="pill" href={`/projects/${p.slug}/`}>Open project →</a>
               </article>
             ))}
           </aside>

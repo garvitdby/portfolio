@@ -11,7 +11,7 @@ interface Props {
 const { project: p } = Astro.props;
 const tint = tintAt(projects.findIndex((x) => x.slug === p.slug));
 ---
-<a class="tile" href={`/projects/${p.slug}`} style={`--card: ${cardVar(tint)}`}>
+<a class="tile" href={`/projects/${p.slug}/`} style={`--card: ${cardVar(tint)}`}>
   <div class="meta-top">
     <StatusBadge status={p.status} />
   </div>

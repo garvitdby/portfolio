@@ -21,7 +21,7 @@ const next = projects[(index + 1) % projects.length];
   <script slot="head" type="application/ld+json" set:html={ldJson(projectLd(p))} />
   <article class="section">
     <div class="container">
-      <a class="back mono" href="/projects" data-pagefind-ignore>← All projects</a>
+      <a class="back mono" href="/projects/" data-pagefind-ignore>← All projects</a>
 
       <header class="head">
         <div class="meta" data-pagefind-ignore>
@@ -58,8 +58,8 @@ const next = projects[(index + 1) % projects.length];
       </div>
 
       <nav class="pager" aria-label="More projects">
-        <a href={`/projects/${prev.slug}`}><span class="mono">← Previous</span>{prev.name}</a>
-        <a class="next" href={`/projects/${next.slug}`}><span class="mono">Next →</span>{next.name}</a>
+        <a href={`/projects/${prev.slug}/`}><span class="mono">← Previous</span>{prev.name}</a>
+        <a class="next" href={`/projects/${next.slug}/`}><span class="mono">Next →</span>{next.name}</a>
       </nav>
     </div>
   </article>

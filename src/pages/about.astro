@@ -24,7 +24,7 @@ const github = profile.links.github.replace(/^https:\/\//, '');
           <div><dt class="mono quiet">Based in</dt><dd>{profile.location}</dd></div>
           <div>
             <dt class="mono quiet">Building now</dt>
-            <dd class="building"><a href={`/projects/${building.slug}`}>{building.name}</a><StatusBadge status={building.status} /></dd>
+            <dd class="building"><a href={`/projects/${building.slug}/`}>{building.name}</a><StatusBadge status={building.status} /></dd>
           </div>
           <div><dt class="mono quiet">GitHub</dt><dd><a href={profile.links.github} rel="me">{github} ↗</a></dd></div>
         </dl>

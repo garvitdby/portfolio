@@ -1,11 +1,16 @@
 // Cloudflare Worker: static site from ./dist plus POST /api/contact. Free plan only.
-// Deploy-time setup (step 7): enable Email Routing on garvitdubey.me, verify CONTACT_TO there,
-// create a Turnstile widget, then `wrangler secret put TURNSTILE_SECRET` and put the site key in src/data/contact.ts.
+// Deployed by Workers Builds on every push to main (build: npm run build, deploy: npx wrangler deploy).
+// Served only on the apex custom domain. www redirects to it with a Cloudflare Redirect Rule (dashboard).
+// Needs Email Routing on garvitdubey.me with CONTACT_TO verified, and the TURNSTILE_SECRET secret
+// (dashboard: Worker → Settings → Variables and Secrets, or `npx wrangler secret put TURNSTILE_SECRET`).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "garvitdubey-me",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
+  "routes": [{ "pattern": "garvitdubey.me", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

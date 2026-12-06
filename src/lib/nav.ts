@@ -4,15 +4,15 @@ export interface NavItem {
 }
 
 /**
- * Main menu, numbered 01, 02, … in the overlay.
+ * Main menu, numbered 01, 02, … in the overlay. Links end in "/" (the built URL), so there is no redirect hop.
  */
 export function buildNav(opts: { hasPosts: boolean }): NavItem[] {
   return [
     { href: '/', label: 'Home' },
-    { href: '/projects', label: 'Projects' },
+    { href: '/projects/', label: 'Projects' },
     ...(opts.hasPosts ? [{ href: '/writing/', label: 'Writing' }] : []),
-    { href: '/about', label: 'About' },
-    { href: '/resume', label: 'Resume' },
+    { href: '/about/', label: 'About' },
+    { href: '/resume/', label: 'Resume' },
   ];
 }
 

@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile } from '../data/profile';
+---
+<Base title={`Page not found · ${profile.name}`} description="This page does not exist." noindex>
+  <section class="section">
+    <div class="container lost">
+      <p class="mono code">404</p>
+      <h1 class="display">This page does not exist</h1>
+      <p class="lede">The link may be old, or the address may have a typo.</p>
+      <div class="actions">
+        <a class="pill pill--ink" href="/">Go home</a>
+        <a class="pill" href="/projects/">See projects</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lost { min-height: 60svh; display: flex; flex-direction: column; justify-content: center; }
+  .code { margin-bottom: 1rem; }
+  .lede { font-size: 1.15rem; margin: 1rem 0 2rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+</style>

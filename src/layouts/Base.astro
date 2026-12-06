@@ -12,6 +12,8 @@ import { beaconConfig } from '../lib/analytics';
 interface Props {
   title?: string;
   description?: string;
+  /** Keep the page out of search engines and site search (the 404 page). */
+  noindex?: boolean;
 }
 
 const {
@@ -31,7 +33,7 @@ const beacon = beaconConfig(analytics.token, import.meta.env.PROD);
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    {Astro.props.noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/GeneralSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>
@@ -89,8 +91,8 @@ const beacon = beaconConfig(analytics.token, import.meta.env.PROD);
     </script>
     <a class="skip-link pill" href="#main">Skip to content</a>
     <Header />
-    <main id="main" data-pagefind-body>
-      <span data-pagefind-meta="title" hidden>{resultTitle}</span>
+    <main id="main" {...(Astro.props.noindex ? {} : { 'data-pagefind-body': '' })}>
+      {!Astro.props.noindex && <span data-pagefind-meta="title" hidden>{resultTitle}</span>}
       <slot />
     </main>
     <Footer />

@@ -67,7 +67,7 @@ const contacts = [
           {projects.map((p) => (
             <div class="item">
               <div class="item-head">
-                <h3><a href={`/projects/${p.slug}`}>{p.name}</a></h3>
+                <h3><a href={`/projects/${p.slug}/`}>{p.name}</a></h3>
                 <p class="mono when">{p.category} · {p.year} <StatusBadge status={p.status} /></p>
               </div>
               <p class="tagline">{p.tagline}</p>
