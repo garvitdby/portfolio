@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import StatusBadge from '../components/StatusBadge.astro';
 import { profile } from '../data/profile';
 import { experience } from '../data/experience';
 import { projects } from '../data/projects';
@@ -18,21 +17,11 @@ const contacts = [
 ];
 ---
 <Base title={`Resume · ${profile.name}`} description={`Resume of ${profile.name}, ${profile.headline}.`}>
-  <script is:inline slot="head">
-    // Veil the resume before first paint, once per visit. Skipped with reduced motion or without JS (then the resume shows as is).
-    try {
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('gd-resume-revealed')) document.documentElement.classList.add('veiled');
-    } catch { /* storage blocked: no veil */ }
-  </script>
-  <div class="veil" data-veil data-pagefind-ignore>
-    <canvas aria-hidden="true"></canvas>
-    <button class="veil-cta" type="button" data-veil-cta>Click here to reveal the resume</button>
-  </div>
-  <article class="section resume" data-veiled>
+  <article class="section resume">
     <div class="container">
       <header class="head">
         <div>
-          <h1 class="name" tabindex="-1">{profile.name}</h1>
+          <h1 class="name">{profile.name}</h1>
           <p class="mono headline">{profile.headline}<span class="sep"> · </span><span class="where">{profile.location}</span></p>
           <ul class="contacts" role="list">
             {contacts.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
@@ -68,7 +57,7 @@ const contacts = [
             <div class="item">
               <div class="item-head">
                 <h3><a href={`/projects/${p.slug}/`}>{p.name}</a></h3>
-                <p class="mono when">{p.category} · {p.year} <StatusBadge status={p.status} /></p>
+                <p class="mono when">{p.category} · {p.year} · {p.status}</p>
               </div>
               <p class="tagline">{p.tagline}</p>
               <p class="mono stack">{p.stack.join(' · ')}</p>
@@ -130,7 +119,7 @@ const contacts = [
   .item h3 { font-size: 1.1rem; line-height: 1.35; margin: 0; }
   .item h3 a { color: var(--ink); text-decoration-color: var(--s3); }
   .at { font-weight: 400; color: var(--body); }
-  .when { margin: 0; display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.75rem; }
+  .when { margin: 0; font-size: 0.75rem; }
   .bullets { margin: 0; padding-left: 1.1rem; }
   .bullets li + li { margin-top: 0.4rem; }
   .bullets li::marker { color: var(--muted); }
@@ -145,24 +134,8 @@ const contacts = [
   .certs a { color: var(--ink); text-decoration-color: var(--s3); }
   .certs .mono { font-size: 0.75rem; text-transform: none; letter-spacing: 0; }
 
-  /* Reveal veil (src/scripts/resume-veil.ts): grain ripples from "Click Here" near the top. A click swells a water
-     bubble that bursts into a shockwave, uncovering the page. */
-  .veil { display: none; }
-  :global(html.veiled) { overflow: hidden; }
-  :global(html.veiled) .veil { display: block; position: fixed; inset: 0; z-index: 20; background: var(--ground); cursor: pointer; }
-  .veil canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .veil-cta { position: absolute; left: 50%; top: 22%; transform: translate(-50%, -50%); width: min(70vw, 28rem); height: 6rem; border: 0; border-radius: var(--radius); background: transparent; color: transparent; cursor: pointer; }
-  .veil-cta:focus-visible { outline: 2px solid var(--accent-fill); outline-offset: 4px; }
-  .name:focus { outline: none; }
-
   @media print {
-    .veil { display: none !important; }
     :global(.site-header), :global(.site-footer), :global(.cta), .download { display: none !important; }
     .block { break-inside: avoid; }
   }
 </style>
-
-<script>
-  import { initResumeVeil } from '../scripts/resume-veil';
-  document.querySelectorAll<HTMLElement>('[data-veil]').forEach((v) => { initResumeVeil(v).catch(() => document.documentElement.classList.remove('veiled')); });
-</script>

@@ -1,235 +1,181 @@
 import { mulberry32 } from '../lib/backdrop';
-import { blockColor, phaseAt, pickRegion, type Box } from '../lib/build-overlay';
+import { blockColor, buildTiles, doneAt, FLY_OUT, landAt, pathAt, tileReveal, type Box } from '../lib/build-overlay';
 
-// Agents working on the hero itself: they select a patch of the portrait or a few letters of the name, render it as
-// pixel blocks that refine and dissolve into the real thing, and glitch now and then. One canvas over the stage,
-// mouse/trackpad only (started by Hero.astro), paused off screen, fades out as the hero scrolls away.
+// Agents build the portrait, once per visit: many cursors fly in, each places tiles of the photo (coarse blocks, then
+// the real thing), and once the photo is whole they leave and never touch it again. Tiles are drawn on a canvas inside
+// .portrait (so the photo's bottom fade applies), cursors on the stage canvas. The <img> stays underneath the whole
+// time (it is the LCP element), hidden by a cover that is removed when the last tile lands.
 
 const CREW = [
-  { name: 'pixel agent', color: '#ff6a2b', task: 'render portrait' },
-  { name: 'type agent', color: '#3d6bff', task: 'set name' },
-  { name: 'render agent', color: '#8b7fe0', task: 'render portrait' },
-  { name: 'glyph agent', color: '#3f9d6a', task: 'set name' },
+  { name: 'pixel agent', color: '#ff6a2b' },
+  { name: 'render agent', color: '#3d6bff' },
+  { name: 'layout agent', color: '#8b7fe0' },
+  { name: 'image agent', color: '#3f9d6a' },
 ] as const;
-const ACTIVE = 2; // agents at work at once
-const GLITCH_RATE = 0.9; // glitches per job per second while rendering
+const AGENTS = 16; // cursors at work, the first CREW.length carry a label
+const TILE_PX = 24; // tile size, CSS px
+const BUILD = 2.6; // seconds from the first tile landing to the last
 
-interface Cell { x: number; y: number; c: string }
-interface Job {
-  agent: (typeof CREW)[number];
-  kind: 'image' | 'name';
-  box: Box; // stage coordinates
-  start: number;
-  dur: number;
-  cells: Map<number, Cell[]>; // block size → blocks
-  from: [number, number];
-  glitch: number;
-  gx: number;
-}
+export function initPortraitBuild(stageCanvas: HTMLCanvasElement, tileCanvas: HTMLCanvasElement, img: HTMLImageElement): Promise<void> {
+  return new Promise((resolve) => {
+    const sctx = stageCanvas.getContext('2d');
+    const tctx = tileCanvas.getContext('2d');
+    const stage = stageCanvas.parentElement!;
+    const portrait = tileCanvas.parentElement!;
+    if (!sctx || !tctx) return resolve();
+    const css = getComputedStyle(document.documentElement);
+    const ink = css.getPropertyValue('--ink').trim() || '#f3f4f6';
+    const mono = css.getPropertyValue('--font-mono').trim() || 'monospace';
+    const rand = mulberry32(20261210);
 
-export function initBuildOverlay(hero: HTMLElement, canvas: HTMLCanvasElement) {
-  const ctx = canvas.getContext('2d');
-  const stage = canvas.parentElement!;
-  const img = stage.querySelector<HTMLImageElement>('.portrait img');
-  const name = stage.querySelector<HTMLElement>('.name');
-  if (!ctx || !img || !name) return;
-  const css = getComputedStyle(document.documentElement);
-  const ink = css.getPropertyValue('--ink').trim() || '#f6f8fb';
-  const mono = css.getPropertyValue('--font-mono').trim() || 'monospace';
-  const rand = mulberry32(906);
-
-  let w = 0, h = 0, raf = 0, visible = true, scroll = 0, lastNow = 0;
-  let pix: { data: Uint8ClampedArray; w: number; h: number; box: Box } | null = null;
-  const jobs: Job[] = [];
-  const t0 = performance.now();
-
-  const rel = (r: DOMRect): Box => {
-    const s = stage.getBoundingClientRect();
-    return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height };
-  };
-
-  function resize() {
+    // Sizes and the photo's pixels at its shown size.
     const dpr = Math.min(1.5, devicePixelRatio || 1);
-    const s = stage.getBoundingClientRect();
-    w = s.width; h = s.height;
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // Sample the portrait at its shown size, so each block takes the colour of the photo under it.
-    const box = rel(img!.getBoundingClientRect());
+    const s = stage.getBoundingClientRect(), p = portrait.getBoundingClientRect();
+    const sw = s.width, sh = s.height, pw = p.width, ph = p.height;
+    const ox = p.left - s.left, oy = p.top - s.top; // portrait offset inside the stage
+    stageCanvas.width = Math.round(sw * dpr); stageCanvas.height = Math.round(sh * dpr);
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    tileCanvas.width = Math.round(pw * dpr); tileCanvas.height = Math.round(ph * dpr);
+    tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const off = document.createElement('canvas');
-    off.width = Math.max(1, Math.round(box.w)); off.height = Math.max(1, Math.round(box.h));
+    off.width = Math.max(1, Math.round(pw)); off.height = Math.max(1, Math.round(ph));
     const o = off.getContext('2d', { willReadFrequently: true });
-    if (!o) return;
-    o.drawImage(img!, 0, 0, off.width, off.height);
-    try { pix = { data: o.getImageData(0, 0, off.width, off.height).data, w: off.width, h: off.height, box }; } catch { pix = null; }
-    jobs.length = 0;
-  }
+    if (!o || !pw || !ph) return resolve();
+    o.drawImage(img, 0, 0, off.width, off.height);
+    const px = o.getImageData(0, 0, off.width, off.height).data;
+    // Sharp tiles come from a copy of the photo at the tile canvas's own resolution (drawImage source rects on the
+    // <img> itself use its file pixels, which differ from its CSS size with srcset).
+    const sharpSrc = document.createElement('canvas');
+    sharpSrc.width = tileCanvas.width; sharpSrc.height = tileCanvas.height;
+    sharpSrc.getContext('2d')?.drawImage(img, 0, 0, sharpSrc.width, sharpSrc.height);
 
-  // Pixel blocks for a patch of the portrait, at each block size.
-  function imageCells(region: Box): Map<number, Cell[]> {
-    const out = new Map<number, Cell[]>();
-    if (!pix) return out;
-    for (const s of [12, 6, 3]) {
-      const list: Cell[] = [];
-      for (let y = region.y; y < region.y + region.h; y += s) {
-        for (let x = region.x; x < region.x + region.w; x += s) {
-          const [r, g, b, a] = blockColor(pix.data, pix.w, pix.h, x, y, s);
-          if (a < 60) continue; // transparent background of the cut-out
-          list.push({ x: pix.box.x + x, y: pix.box.y + y, c: `rgb(${r | 0},${g | 0},${b | 0})` });
+    // Tiles that hold some of the photo (the cut-out's empty background is skipped), and the agents' routes.
+    const cols = Math.max(6, Math.round(pw / TILE_PX)), rows = Math.max(6, Math.round(ph / TILE_PX));
+    const tiles = buildTiles(pw, ph, cols, rows, (b) => blockColor(px, off.width, off.height, b.x, b.y, Math.max(b.w, b.h))[3] > 6, rand);
+    const n = tiles.length;
+    const lands = tiles.map((_, i) => landAt(i, n, BUILD));
+    const done = doneAt(n, BUILD);
+    const edge = (): [number, number] => {
+      const a = rand() * Math.PI * 2, r = Math.max(sw, sh) * 0.75;
+      return [sw / 2 + Math.cos(a) * r, sh * 0.35 + Math.sin(a) * r * 0.6];
+    };
+    const routes = Array.from({ length: AGENTS }, (_, a) => {
+      const pts: [number, number, number][] = [[...edge(), 0]];
+      for (let i = a; i < n; i += AGENTS) pts.push([ox + tiles[i].x + tiles[i].w / 2, oy + tiles[i].y + tiles[i].h / 2, lands[i]]);
+      const last = pts[pts.length - 1][2];
+      pts.push([...edge(), Math.max(last, done) + FLY_OUT]);
+      return pts;
+    });
+    const color = (a: number) => CREW[a % CREW.length].color;
+
+    // One tile: coarse blocks from the sampled pixels, or the real photo once sharp.
+    const drawTile = (b: Box, block: number, alpha: number) => {
+      tctx.clearRect(b.x, b.y, b.w, b.h);
+      tctx.globalAlpha = alpha;
+      if (block === 0) {
+        tctx.drawImage(sharpSrc, b.x * dpr, b.y * dpr, b.w * dpr, b.h * dpr, b.x, b.y, b.w, b.h);
+      } else {
+        for (let y = b.y; y < b.y + b.h - 0.5; y += block) {
+          for (let x = b.x; x < b.x + b.w - 0.5; x += block) {
+            const [r, g, bl, al] = blockColor(px, off.width, off.height, x, y, block);
+            if (al < 40) continue;
+            tctx.fillStyle = `rgb(${r | 0},${g | 0},${bl | 0})`;
+            tctx.fillRect(x, y, Math.min(block, b.x + b.w - x), Math.min(block, b.y + b.h - y));
+          }
         }
       }
-      out.set(s, list);
-    }
-    return out;
-  }
+      tctx.globalAlpha = 1;
+    };
 
-  // Pixel blocks covering a run of letters of the name, drawn from the letters' own shapes.
-  function nameCells(letters: HTMLElement[]): { box: Box; cells: Map<number, Cell[]> } {
-    const boxes = letters.map((l) => rel(l.getBoundingClientRect()));
-    const x0 = Math.min(...boxes.map((b) => b.x)), y0 = Math.min(...boxes.map((b) => b.y));
-    const x1 = Math.max(...boxes.map((b) => b.x + b.w)), y1 = Math.max(...boxes.map((b) => b.y + b.h));
-    const box = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
-    const off = document.createElement('canvas');
-    off.width = Math.max(1, Math.ceil(box.w)); off.height = Math.max(1, Math.ceil(box.h));
-    const o = off.getContext('2d', { willReadFrequently: true })!;
-    const fs = getComputedStyle(name!);
-    o.font = `${fs.fontWeight} ${fs.fontSize} ${fs.fontFamily}`;
-    o.textAlign = 'center'; o.textBaseline = 'middle';
-    o.fillStyle = '#000';
-    letters.forEach((l, i) => o.fillText(l.textContent || '', boxes[i].x - x0 + boxes[i].w / 2, boxes[i].y - y0 + boxes[i].h * 0.55));
-    const data = o.getImageData(0, 0, off.width, off.height).data;
-    const cells = new Map<number, Cell[]>();
-    for (const s of [12, 6, 3]) {
-      const list: Cell[] = [];
-      for (let y = 0; y < off.height; y += s)
-        for (let x = 0; x < off.width; x += s)
-          if (blockColor(data, off.width, off.height, x, y, s)[3] > 70) list.push({ x: x0 + x, y: y0 + y, c: ink });
-      cells.set(s, list);
-    }
-    return { box, cells };
-  }
+    const drawCursor = (x: number, y: number, c: string, label: string | null, alpha: number) => {
+      sctx.globalAlpha = alpha;
+      sctx.fillStyle = c;
+      sctx.beginPath();
+      sctx.moveTo(x, y); sctx.lineTo(x, y + 14); sctx.lineTo(x + 4, y + 10.5); sctx.lineTo(x + 10, y + 10.5);
+      sctx.closePath(); sctx.fill();
+      if (!label) return;
+      sctx.font = `500 10px ${mono}`;
+      const tw = sctx.measureText(label).width;
+      sctx.globalAlpha = alpha * 0.92;
+      sctx.beginPath(); sctx.roundRect(x + 10, y + 13, tw + 12, 17, 8.5); sctx.fill();
+      sctx.globalAlpha = alpha;
+      sctx.fillStyle = '#ffffff';
+      sctx.fillText(label, x + 16, y + 25);
+    };
 
-  function newJob(now: number) {
-    const busy = new Set(jobs.map((j) => j.agent.name));
-    const free = CREW.filter((a) => !busy.has(a.name));
-    if (!free.length) return;
-    const agent = free[Math.floor(rand() * free.length)];
-    const nameReady = !name!.classList.contains('intro') || name!.classList.contains('is-done');
-    const kind = agent.task === 'set name' && nameReady ? 'name' : 'image';
-    let box: Box, cells: Map<number, Cell[]>;
-    if (kind === 'name') {
-      const letters = [...name!.querySelectorAll<HTMLElement>('.ch')];
-      const n = 2 + Math.floor(rand() * 3);
-      const first = Math.floor(rand() * Math.max(1, letters.length - n));
-      ({ box, cells } = nameCells(letters.slice(first, first + n)));
-    } else {
-      if (!pix) return;
-      // Keep trying until the patch covers enough of the photo (not the empty space beside the cut-out).
-      let r = pickRegion(pix.w, pix.h, rand);
-      cells = imageCells(r);
-      for (let tries = 0; tries < 8 && (cells.get(6)?.length ?? 0) < ((r.w / 6) * (r.h / 6)) * 0.55; tries++) {
-        r = pickRegion(pix.w, pix.h, rand);
-        cells = imageCells(r);
+    let t = 0, last = 0, sharp = 0, raf = 0, finished = false;
+    const state = new Int8Array(n).fill(-2); // last drawn block size per tile (0 = sharp, final)
+
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      // The <img> underneath is the same photo: drop the cover and the tile canvas in the same frame.
+      document.documentElement.classList.remove('hero-build');
+      tctx.setTransform(1, 0, 0, 1, 0, 0);
+      tctx.clearRect(0, 0, tileCanvas.width, tileCanvas.height);
+      try { sessionStorage.setItem('gd-hero-built', '1'); } catch { /* private mode */ }
+    };
+
+    const frame = (now: number) => {
+      raf = 0;
+      // Time only runs while the tab is visible, so the build is seen even if it started in a background tab.
+      t += last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+
+      for (let i = sharp; i < n; i++) {
+        const { block, alpha } = tileReveal(t - lands[i]);
+        if (block === -1) break; // later tiles have not landed yet
+        if (state[i] === 0) continue;
+        if (block !== state[i] || block === 8) { drawTile(tiles[i], block, alpha); state[i] = block; }
       }
-      box = { x: pix.box.x + r.x, y: pix.box.y + r.y, w: r.w, h: r.h };
-    }
-    const side = rand() < 0.5 ? -1 : 1;
-    jobs.push({ agent, kind, box, cells, start: now, dur: 3.4 + rand() * 1.6, from: [box.x + box.w / 2 + side * 260, box.y - 80], glitch: 0, gx: 0 });
-  }
+      while (sharp < n && state[sharp] === 0) sharp++;
+      if (t >= done) finish();
 
-  function frame() {
-    raf = 0;
-    const now = (performance.now() - t0) / 1000;
-    const dt = lastNow ? Math.min(0.05, now - lastNow) : 0.016;
-    lastNow = now;
-    ctx!.clearRect(0, 0, w, h);
-    const fade = 1 - Math.min(1, scroll * 2);
-    if (jobs.length < ACTIVE && rand() < dt * 1.2) newJob(now);
-
-    for (let j = jobs.length - 1; j >= 0; j--) {
-      const job = jobs[j];
-      const p = phaseAt(now - job.start, job.dur);
-      if (p.out >= 1) { jobs.splice(j, 1); continue; }
-      const { box, agent } = job;
-      const alpha = (1 - p.out) * fade;
-      if (alpha <= 0) continue;
-      if (job.glitch <= now && p.mosaic > 0 && rand() < GLITCH_RATE * dt) { job.glitch = now + 0.06 + rand() * 0.14; job.gx = (rand() - 0.5) * 22; }
-      const glitching = job.glitch > now;
-
-      // Pixel blocks: the patch is "rendered" coarse to fine, then dissolves into the real photo or letters.
-      if (p.block && p.mosaic > 0) {
-        const cells = job.cells.get(p.block) || [];
-        const s = p.block;
-        for (let i = 0; i < cells.length; i++) {
-          const c = cells[i];
-          // Rows slice sideways while glitching, and a few blocks flicker out as it dissolves.
-          const slice = glitching && Math.floor(c.y / 9) % 3 === 0 ? job.gx : 0;
-          if (p.mosaic < 0.9 && ((i * 2654435761) >>> 0) % 100 > p.mosaic * 110) continue;
-          ctx!.globalAlpha = p.mosaic * fade;
-          ctx!.fillStyle = c.c;
-          ctx!.fillRect(c.x + slice, c.y, s - (s > 3 ? 1 : 0), s - (s > 3 ? 1 : 0));
-        }
-        if (glitching) {
-          // Colour split: offset orange and blue copies of the patch edge.
-          ctx!.globalAlpha = 0.45 * fade;
-          ctx!.fillStyle = '#ff6a2b'; ctx!.fillRect(box.x + job.gx * 0.5 - 3, box.y + box.h * rand(), box.w, 2 + rand() * 4);
-          ctx!.fillStyle = '#3d6bff'; ctx!.fillRect(box.x - job.gx * 0.5 + 3, box.y + box.h * rand(), box.w, 2 + rand() * 4);
-        }
+      sctx.clearRect(0, 0, sw, sh);
+      // Each tile being placed gets a thin outline in its agent's colour, fading as it sharpens.
+      sctx.lineWidth = 1;
+      for (let i = sharp; i < n && lands[i] <= t; i++) {
+        const k = (t - lands[i]) / 0.36;
+        if (k >= 1) continue;
+        sctx.globalAlpha = 0.7 * (1 - k);
+        sctx.strokeStyle = color(i % AGENTS);
+        const b = tiles[i];
+        sctx.strokeRect(ox + b.x + 0.5, oy + b.y + 0.5, b.w - 1, b.h - 1);
       }
-
-      // Selection box drawn corner to corner, with a task caption and render progress.
-      if (p.box > 0) {
-        ctx!.globalAlpha = 0.85 * alpha;
-        ctx!.strokeStyle = agent.color;
-        ctx!.lineWidth = 1;
-        ctx!.setLineDash([4, 3]);
-        const bw = box.w * p.box, bh = box.h * p.box;
-        ctx!.strokeRect(box.x + (glitching ? job.gx * 0.3 : 0), box.y, bw, bh);
-        ctx!.setLineDash([]);
-        ctx!.font = `500 10px ${mono}`;
-        ctx!.fillStyle = agent.color;
-        ctx!.fillText(`${agent.task} ${Math.round(p.progress * 100)}%`, box.x, box.y - 6);
+      // Progress caption above the portrait while it builds.
+      const left = 1 - Math.min(1, Math.max(0, (t - done) / 0.5));
+      if (left > 0) {
+        sctx.globalAlpha = 0.6 * left;
+        sctx.fillStyle = ink;
+        sctx.font = `400 10px ${mono}`;
+        sctx.fillText(`build portrait  ${Math.round(Math.min(1, Math.max(0, (t - lands[0]) / (done - lands[0]))) * 100)}%`, ox, oy - 8);
       }
+      // Cursors, fading as they leave.
+      const end = done + FLY_OUT;
+      const fade = 1 - Math.min(1, Math.max(0, (t - done - FLY_OUT * 0.4) / (FLY_OUT * 0.6)));
+      for (let a = 0; a < AGENTS; a++) {
+        const [x, y] = pathAt(routes[a], t);
+        const into = Math.min(1, t / 0.4);
+        drawCursor(x, y, color(a), a < CREW.length ? CREW[a].name : null, into * fade * (a < CREW.length ? 1 : 0.8));
+      }
+      sctx.globalAlpha = 1;
 
-      // Cursor: flies in, then scans the patch row by row while it renders, then rests at the corner.
-      const scan = Math.min(1, p.progress * 1.15);
-      const rows = 4;
-      const row = Math.min(rows - 1, Math.floor(scan * rows));
-      const along = (scan * rows) % 1;
-      let cx = box.x + (row % 2 ? 1 - along : along) * box.w;
-      let cy = box.y + ((row + 0.5) / rows) * box.h;
-      if (p.travel < 1) { const k = 1 - Math.pow(1 - p.travel, 3); cx = job.from[0] + (box.x - job.from[0]) * k; cy = job.from[1] + (box.y - job.from[1]) * k; }
-      if (glitching) { cx += job.gx; cy += (rand() - 0.5) * 6; }
-      drawAgent(cx, cy, agent.name, agent.color, alpha * (glitching ? 0.4 + rand() * 0.6 : 1));
-    }
-    ctx!.globalAlpha = 1;
-    if (visible && !document.hidden) raf = requestAnimationFrame(frame);
-  }
+      if (t < end) raf = requestAnimationFrame(frame);
+      else { ro.disconnect(); sctx.clearRect(0, 0, sw, sh); finish(); resolve(); }
+    };
 
-  function drawAgent(x: number, y: number, label: string, color: string, alpha: number) {
-    ctx!.globalAlpha = alpha;
-    ctx!.fillStyle = color;
-    ctx!.beginPath();
-    ctx!.moveTo(x, y); ctx!.lineTo(x, y + 14); ctx!.lineTo(x + 4, y + 10.5); ctx!.lineTo(x + 10, y + 10.5);
-    ctx!.closePath(); ctx!.fill();
-    ctx!.font = `500 10px ${mono}`;
-    const tw = ctx!.measureText(label).width;
-    ctx!.globalAlpha = alpha * 0.92;
-    ctx!.beginPath(); ctx!.roundRect(x + 10, y + 13, tw + 12, 17, 8.5); ctx!.fill();
-    ctx!.globalAlpha = alpha;
-    ctx!.fillStyle = '#ffffff';
-    ctx!.fillText(label, x + 16, y + 25);
-  }
-
-  const wake = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); };
-  addEventListener('scroll', () => {
-    const r = hero.getBoundingClientRect();
-    scroll = Math.min(1, Math.max(0, -r.top / (r.height * 0.8)));
-  }, { passive: true });
-  document.addEventListener('visibilitychange', wake);
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }).observe(hero);
-  let timer = 0;
-  new ResizeObserver(() => { clearTimeout(timer); timer = window.setTimeout(resize, 150); }).observe(stage);
-  resize();
-  wake();
+    // A resize mid-build would misplace the tiles: show the finished photo instead.
+    let first = true;
+    const ro = new ResizeObserver(() => {
+      if (first) { first = false; return; }
+      ro.disconnect();
+      cancelAnimationFrame(raf);
+      sctx.setTransform(1, 0, 0, 1, 0, 0);
+      sctx.clearRect(0, 0, stageCanvas.width, stageCanvas.height);
+      finish();
+      resolve();
+    });
+    ro.observe(stage);
+    raf = requestAnimationFrame(frame);
+  });
 }

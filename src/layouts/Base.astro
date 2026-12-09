@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/geist-mono';
+import '@fontsource/special-elite/400.css'; // loading screen only
 import 'lenis/dist/lenis.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
@@ -119,12 +120,9 @@ const beacon = beaconConfig(analytics.token, import.meta.env.PROD);
       import { initCursorDot } from '../scripts/cursor-dot';
       document.querySelectorAll<HTMLElement>('[data-cursor-dot]').forEach(initCursorDot);
       // Smooth scroll for mouse/trackpad only (touch scrolls natively), skipped for reduced motion. Started after load
-      // when the page is idle, so it never blocks first paint or input. Exposed so the menu and the resume veil can pause it.
+      // when the page is idle, so it never blocks first paint or input. Exposed so the menu can pause it.
       if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
-        const start = () => {
-          window.__lenis = new Lenis({ autoRaf: true, anchors: true });
-          if (document.documentElement.classList.contains('veiled')) window.__lenis.stop();
-        };
+        const start = () => { window.__lenis = new Lenis({ autoRaf: true, anchors: true }); };
         const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 200));
         if (document.readyState === 'complete') idle();
         else addEventListener('load', idle, { once: true });

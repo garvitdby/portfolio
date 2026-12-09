@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProjectTile from '../components/ProjectTile.astro';
-import StatusBadge from '../components/StatusBadge.astro';
 import ProjectScene from '../components/ProjectScene.astro';
 import { cardVar, tintAt } from '../lib/tint';
 import { profile } from '../data/profile';
@@ -65,12 +64,12 @@ const counts = categories.map((c) => ({ name: c, n: projects.filter((p) => p.cat
             {others.map((p, i) => (
               <article data-preview={p.slug} hidden={i !== 0}>
                 <div class="pv-scene" style={`--card: ${cardVar(tintAt(projects.indexOf(p)))}`}><ProjectScene slug={p.slug} pipeline={p.architecture.pipeline} /></div>
-                <StatusBadge status={p.status} />
                 <h3>{p.name}</h3>
                 <p>{p.tagline}</p>
                 <dl class="facts mono">
                   <dt>Category</dt><dd>{p.category}</dd>
                   <dt>Year</dt><dd>{p.year}</dd>
+                  <dt>Status</dt><dd>{p.status}</dd>
                 </dl>
                 <ul class="stack">{p.stack.map((s) => <li class="chip">{s}</li>)}</ul>
                 <a class="pill" href={`/projects/${p.slug}/`}>Open project →</a>

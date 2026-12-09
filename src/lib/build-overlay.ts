@@ -1,32 +1,65 @@
 /**
- * "Agents building the hero": an agent selects a patch of the portrait or a few letters of the name, renders it as
- * pixel blocks that refine (12 → 6 → 3 px) and then dissolve into the real thing, glitching now and then.
+ * "Agents build the portrait": once per visit, many agent cursors assemble the hero photo tile by tile, then leave.
+ * Pure maths for the tiles, the schedule and how each tile appears (coarse blocks, then the real photo).
  */
 
 export interface Box { x: number; y: number; w: number; h: number }
 
-export const BLOCKS = [12, 6, 3] as const;
+export const FLY_IN = 0.7; // seconds before the first tile lands
+export const REVEAL = 0.36; // seconds a tile takes from coarse blocks to the real photo
+export const FLY_OUT = 0.8; // seconds for the cursors to leave once the photo is done
 
-/** Where a job is at time t (seconds) of `dur`: cursor travel, selection box, block size and mosaic opacity. */
-export function phaseAt(t: number, dur: number) {
-  const k = Math.min(1, Math.max(0, t / dur));
-  const travel = Math.min(1, k / 0.15); // 0–15%: cursor flies in
-  const box = Math.min(1, Math.max(0, (k - 0.1) / 0.1)); // 10–20%: selection box draws
-  // 20–70%: mosaic refines through the block sizes, then 70–85% it dissolves into the real image.
-  const m = (k - 0.2) / 0.5;
-  const block = m < 0 ? 0 : m < 1 / 3 ? BLOCKS[0] : m < 2 / 3 ? BLOCKS[1] : m <= 1 ? BLOCKS[2] : BLOCKS[2];
-  const mosaic = k < 0.2 ? 0 : k < 0.7 ? 0.92 : Math.max(0, 0.92 * (1 - (k - 0.7) / 0.15));
-  const progress = Math.min(1, Math.max(0, (k - 0.2) / 0.65)); // shown as "render 0–100%"
-  const out = Math.min(1, Math.max(0, (k - 0.85) / 0.15)); // 85–100%: box and cursor fade
-  return { travel, box, block, mosaic, progress, out };
+/** Grid tiles over a pw×ph image, keeping those `keep` accepts, in build order: top to bottom with some jitter. */
+export function buildTiles(pw: number, ph: number, cols: number, rows: number, keep: (b: Box) => boolean, rand: () => number): Box[] {
+  const tw = pw / cols, th = ph / rows;
+  const out: { b: Box; k: number }[] = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const b = { x: c * tw, y: r * th, w: tw, h: th };
+      if (keep(b)) out.push({ b, k: r / rows + rand() * 0.22 });
+    }
+  }
+  return out.sort((a, b) => a.k - b.k).map((t) => t.b);
 }
 
-/** A patch of the portrait to rebuild: 28–46% of its width, square-ish, kept clear of the faded bottom. */
-export function pickRegion(pw: number, ph: number, rand: () => number): Box {
-  const w = pw * (0.28 + rand() * 0.18);
-  const h = w * (0.8 + rand() * 0.4);
-  const maxY = Math.max(0, ph * 0.72 - h);
-  return { x: rand() * (pw - w), y: rand() * maxY, w, h };
+/** When tile i lands (seconds): evenly spread over `build` seconds after the fly-in. Tile i belongs to agent i % agents. */
+export function landAt(i: number, count: number, build: number): number {
+  return FLY_IN + (count > 1 ? (i / (count - 1)) * build : 0);
+}
+
+/** Seconds until the photo is complete. */
+export function doneAt(count: number, build: number): number {
+  return count ? landAt(count - 1, count, build) + REVEAL : 0;
+}
+
+/** A tile's look at t seconds after it landed: hidden (block -1), coarse blocks (8 or 4 px), then sharp (0). */
+export function tileReveal(t: number): { block: number; alpha: number } {
+  if (t < 0) return { block: -1, alpha: 0 };
+  const k = t / REVEAL;
+  if (k < 0.4) return { block: 8, alpha: 0.35 + (k / 0.4) * 0.65 };
+  if (k < 0.75) return { block: 4, alpha: 1 };
+  return { block: 0, alpha: 1 };
+}
+
+/** Ease in and out (0–1). */
+export const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+
+/**
+ * Cursor position at time t along waypoints [x, y, time]: it rests at each waypoint for the first 35% of the gap to
+ * the next one, then glides there. Before the first and after the last waypoint it stays put.
+ */
+export function pathAt(points: [number, number, number][], t: number): [number, number] {
+  if (!points.length) return [0, 0];
+  if (t <= points[0][2]) return [points[0][0], points[0][1]];
+  for (let i = 0; i < points.length - 1; i++) {
+    const [x0, y0, t0] = points[i], [x1, y1, t1] = points[i + 1];
+    if (t > t1) continue;
+    const k = t1 > t0 ? Math.max(0, ((t - t0) / (t1 - t0) - 0.35) / 0.65) : 1;
+    const e = ease(Math.min(1, k));
+    return [x0 + (x1 - x0) * e, y0 + (y1 - y0) * e];
+  }
+  const last = points[points.length - 1];
+  return [last[0], last[1]];
 }
 
 /** Average colour of an s×s block at (x, y) in RGBA pixel data of width `w` (clamped to the data). */

@@ -18,6 +18,13 @@ const socials = [
 ];
 ---
 <section class="hero" data-hero>
+  <script is:inline>
+    // Agents build the portrait once per visit (mouse/trackpad, motion allowed). Set before the photo is parsed, so
+    // the cover hides it from the first paint. The <img> still paints underneath, so it stays the LCP element.
+    try {
+      if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches && !sessionStorage.getItem('gd-hero-built')) document.documentElement.classList.add('hero-build');
+    } catch { /* storage blocked: plain photo */ }
+  </script>
   <canvas class="backdrop" aria-hidden="true" data-backdrop></canvas>
   <div class="container stage">
     <div class="portrait" data-glyph-portrait>
@@ -34,6 +41,8 @@ const socials = [
       />
       <span class="grain" aria-hidden="true" style={`--cut: url(${maskSrc})`}></span>
       <canvas aria-hidden="true"></canvas>
+      <span class="cover" aria-hidden="true"></span>
+      <canvas class="tiles" aria-hidden="true" data-tiles></canvas>
     </div>
     <h1 class="name">
       <span class="sr-only">{profile.name}</span>
@@ -70,7 +79,8 @@ const socials = [
   /* Agents-building backdrop + grain (src/scripts/agent-backdrop.ts). Fades in once it starts, fades out at the bottom. */
   .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease-out); -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); }
   .hero:global(.has-backdrop) .backdrop { opacity: 1; }
-  /* Agents rebuilding the portrait and the name in pixel blocks (src/scripts/build-overlay.ts). */
+  /* Agents building the portrait once per visit (src/scripts/build-overlay.ts): cursors on .build, tiles on .tiles,
+     the cover hides the <img> until the last tile lands. Failsafe: the cover goes after 9 s if the script never runs. */
   .build { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
   .stage { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
   .portrait { position: relative; width: min(72vw, 24rem, 40svh); aspect-ratio: 920 / 930; }
@@ -87,6 +97,10 @@ const socials = [
   @keyframes grain-shift { 0% { transform: translate(0, 0); } 25% { transform: translate(-4%, 3%); } 50% { transform: translate(3%, -5%); } 75% { transform: translate(-6%, -2%); } }
   /* Maths-symbol hover layer, drawn only around the cursor (src/scripts/glyph-portrait.ts). */
   .portrait canvas { position: absolute; inset: 0; pointer-events: none; }
+  .cover { display: none; }
+  :global(html.hero-build) .cover { display: block; position: absolute; inset: 0; z-index: 1; background: var(--ground); animation: lift 0s 9s forwards; }
+  .portrait .tiles { z-index: 2; }
+  @keyframes lift { to { visibility: hidden; } }
   .name { position: relative; margin: -2rem 0 1rem; font: 700 clamp(2.25rem, min(12vw, 12svh), 7rem)/0.95 var(--font-name); letter-spacing: -0.03em; color: var(--ink); }
   .word { display: inline-block; white-space: nowrap; }
   .ch { display: inline-block; }
@@ -124,9 +138,15 @@ const socials = [
   import { initGlyphPortrait } from '../scripts/glyph-portrait';
   import { initAgentBackdrop } from '../scripts/agent-backdrop';
   import { initNameIntro } from '../scripts/name-intro';
-  import { initBuildOverlay } from '../scripts/build-overlay';
+  import { initPortraitBuild } from '../scripts/build-overlay';
 
   document.querySelectorAll<HTMLElement>('.name.intro').forEach(initNameIntro);
+
+  const html = document.documentElement;
+  // Wait for the loading screen to finish (first visit only), so the build is seen.
+  const loaderDone = () => html.classList.contains('loading')
+    ? new Promise<void>((r) => { addEventListener('gd:loaded', () => r(), { once: true }); setTimeout(r, 3200); })
+    : Promise.resolve();
 
   // Desktop pointer only, motion allowed, and only after the page has loaded (keeps LCP on the <img>).
   const ok = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -134,10 +154,14 @@ const socials = [
     document.querySelectorAll<HTMLElement>('[data-glyph-portrait]').forEach(async (root) => {
       const img = root.querySelector('img')!;
       await img.decode().catch(() => {});
+      // Once per visit: agents build the photo, then leave it alone. The hover layer starts only after that.
+      const build = root.closest('[data-hero]')?.querySelector<HTMLCanvasElement>('[data-build]');
+      const tiles = root.querySelector<HTMLCanvasElement>('[data-tiles]');
+      if (html.classList.contains('hero-build') && build && tiles) {
+        try { await loaderDone(); await initPortraitBuild(build, tiles, img); } catch { /* show the plain photo */ }
+      }
+      html.classList.remove('hero-build');
       try { initGlyphPortrait(root); } catch { /* keep the plain image */ }
-      const hero = root.closest<HTMLElement>('[data-hero]');
-      const build = hero?.querySelector<HTMLCanvasElement>('[data-build]');
-      if (hero && build) try { initBuildOverlay(hero, build); } catch { /* no build overlay */ }
     });
     document.querySelectorAll<HTMLElement>('[data-hero]').forEach((hero) => {
       try { initAgentBackdrop(hero, hero.querySelector<HTMLCanvasElement>('[data-backdrop]')!); } catch { /* no backdrop */ }
@@ -146,5 +170,5 @@ const socials = [
   if (ok) {
     const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 300));
     document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true });
-  }
+  } else html.classList.remove('hero-build');
 </script>

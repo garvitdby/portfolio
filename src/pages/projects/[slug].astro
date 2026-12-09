@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import StatusBadge from '../../components/StatusBadge.astro';
 import ProjectScene from '../../components/ProjectScene.astro';
 import { cardVar, tintAt } from '../../lib/tint';
 import ArchitectureDetails from '../../components/ArchitectureDetails.astro';
@@ -26,8 +25,7 @@ const next = projects[(index + 1) % projects.length];
       <header class="head">
         <div class="meta" data-pagefind-ignore>
           <span class="mono">{String(index + 1).padStart(2, '0')}</span>
-          <span class="mono">{p.category} · {p.year}</span>
-          <StatusBadge status={p.status} />
+          <span class="mono">{p.category} · {p.year} · {p.status}</span>
         </div>
         <h1 class="title">{p.name}</h1>
         <p class="lede">{p.tagline}</p>

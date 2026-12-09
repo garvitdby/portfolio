@@ -1,5 +1,4 @@
 ---
-import '@fontsource/special-elite/400.css';
 import { profile } from '../data/profile';
 import { contact } from '../data/contact';
 
@@ -61,16 +60,16 @@ const ruler = '0123456789'.repeat(12);
   @media (min-width: 60rem) { .cta-grid { grid-template-columns: 1.1fr 1fr; gap: 4rem; } }
   .cta-title { font-size: clamp(2.25rem, 6vw, 4.75rem); max-width: 16ch; }
 
-  /* Notepad: ruled paper, typed in a typewriter face. */
+  /* Notepad: ruled paper, set in the body face. */
   .notepad { position: relative; padding: 1.1rem 1.25rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--s1); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6); }
   .pad-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
   .sound { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.65rem; cursor: pointer; }
   .sound[aria-pressed='false'] { opacity: 0.6; }
-  .notepad textarea { display: block; width: 100%; min-height: 12.6rem; resize: vertical; border: 0; outline: 0; padding: 0 0.25rem; background: transparent repeating-linear-gradient(to bottom, transparent 0 calc(1.8rem - 1px), color-mix(in srgb, var(--line) 70%, transparent) calc(1.8rem - 1px) 1.8rem); background-attachment: local; color: var(--ink); font: 400 1.05rem/1.8rem var(--font-type); caret-color: var(--accent-fill); }
+  .notepad textarea { display: block; width: 100%; min-height: 12.6rem; resize: vertical; border: 0; outline: 0; padding: 0 0.25rem; background: transparent repeating-linear-gradient(to bottom, transparent 0 calc(1.8rem - 1px), color-mix(in srgb, var(--line) 70%, transparent) calc(1.8rem - 1px) 1.8rem); background-attachment: local; color: var(--ink); font: 400 1.05rem/1.8rem var(--font-sans); caret-color: var(--accent-fill); }
   .notepad textarea::placeholder { color: var(--muted); }
   .notepad:focus-within { border-color: var(--s3); }
   .pad-bottom { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
-  .pad-bottom input { flex: 1 1 17rem; min-width: 0; font: 400 0.95rem var(--font-type); padding: 0.7rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--ground); color: var(--ink); }
+  .pad-bottom input { flex: 1 1 17rem; min-width: 0; font: 400 0.95rem var(--font-sans); padding: 0.7rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--ground); color: var(--ink); }
   .pad-bottom input:focus-visible, .notepad textarea:focus-visible { outline: 2px solid var(--accent-fill); outline-offset: 2px; }
   .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .status { min-height: 1em; margin: 0.75rem 0 0; text-transform: none; }

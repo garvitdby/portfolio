@@ -34,8 +34,6 @@
   --tint-sand: #f1e9d8;
   --tint-sky: #dfe8f0;
   --on-accent: #0c0e13;
-  --live: #15803d;
-  --dev: #b45309;
   --font-display: 'General Sans', Inter, system-ui, sans-serif;
   --font-sans: 'General Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-name: 'Clash Display', var(--font-display);
@@ -71,8 +69,6 @@
     --tint-rose: #281d20;
     --tint-sand: #26221b;
     --tint-sky: #18212b;
-    --live: #4ade80;
-    --dev: #fbbf24;
   }
 }
 

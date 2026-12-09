@@ -1,64 +1,78 @@
 import { checkContact } from '../lib/contact';
 
-// Contact notepad: typewriter key sounds (Web Audio, no files), mute switch, and sending.
+// Contact notepad: soft key-tap sounds (Web Audio, no files), mute switch, and sending.
 // Sending uses the Worker + Turnstile when a site key is set, otherwise it opens the visitor's mail app.
 
-const SOUND_KEY = 'gd-typewriter-sound';
+const SOUND_KEY = 'gd-typewriter-sound'; // name kept so saved mute choices carry over
+const MIN_GAP = 0.03; // seconds between taps, so fast typing never piles up
 let audio: AudioContext | null = null;
 let noise: AudioBuffer | null = null;
+let last = 0;
 
 function ctx() {
   audio ??= new AudioContext();
+  if (audio.state === 'suspended') void audio.resume();
   if (!noise) {
-    noise = audio.createBuffer(1, audio.sampleRate * 0.06, audio.sampleRate);
+    noise = audio.createBuffer(1, Math.round(audio.sampleRate * 0.03), audio.sampleRate);
     const d = noise.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
   }
   return audio;
 }
 
-function click(kind: 'key' | 'space' | 'back') {
+// A quiet, muffled tap like a soft laptop key: short filtered noise plus a low, gentle body.
+const TAP = {
+  key: { cut: 1700, body: 200, gain: 0.05 },
+  space: { cut: 1100, body: 150, gain: 0.045 },
+  back: { cut: 1300, body: 170, gain: 0.035 },
+  enter: { cut: 900, body: 130, gain: 0.055 },
+} as const;
+
+function tap(kind: keyof typeof TAP) {
   const a = ctx();
   const t = a.currentTime;
+  if (t - last < MIN_GAP) return;
+  last = t;
+  const { cut, body, gain } = TAP[kind];
+  const vary = 0.85 + Math.random() * 0.3;
   const src = a.createBufferSource();
   src.buffer = noise;
-  src.playbackRate.value = kind === 'space' ? 0.6 : 0.9 + Math.random() * 0.3;
-  const band = a.createBiquadFilter();
-  band.type = 'bandpass';
-  band.frequency.value = kind === 'space' ? 900 : 2600 + Math.random() * 1400;
-  band.Q.value = 1.2;
+  src.playbackRate.value = vary;
+  const low = a.createBiquadFilter();
+  low.type = 'lowpass';
+  low.frequency.value = cut * vary;
+  low.Q.value = 0.7;
   const g = a.createGain();
-  g.gain.setValueAtTime(kind === 'back' ? 0.18 : 0.32, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
-  src.connect(band).connect(g).connect(a.destination);
+  g.gain.setValueAtTime(gain * vary, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+  src.connect(low).connect(g).connect(a.destination);
   src.start(t);
-  // low "thunk" of the type bar hitting the platen
   const o = a.createOscillator();
-  o.frequency.setValueAtTime(kind === 'space' ? 90 : 150, t);
-  o.frequency.exponentialRampToValueAtTime(60, t + 0.04);
+  o.frequency.setValueAtTime(body * vary, t);
+  o.frequency.exponentialRampToValueAtTime(body * 0.7, t + 0.035);
   const og = a.createGain();
-  og.gain.setValueAtTime(0.12, t);
-  og.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+  og.gain.setValueAtTime(gain * 0.4, t);
+  og.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
   o.connect(og).connect(a.destination);
   o.start(t);
-  o.stop(t + 0.06);
+  o.stop(t + 0.05);
 }
 
-function bell() {
+// Sent: two soft sine notes (C5, then G5), quiet and short.
+function chime() {
   const a = ctx();
   const t = a.currentTime;
-  click('space');
-  for (const [f, v] of [[2093, 0.12], [4186, 0.05]] as const) {
+  for (const [f, at] of [[523.25, 0], [783.99, 0.12]] as const) {
     const o = a.createOscillator();
     o.type = 'sine';
     o.frequency.value = f;
     const g = a.createGain();
-    g.gain.setValueAtTime(0.0001, t + 0.05);
-    g.gain.exponentialRampToValueAtTime(v, t + 0.06);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    g.gain.setValueAtTime(0.0001, t + at);
+    g.gain.exponentialRampToValueAtTime(0.05, t + at + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + at + 0.5);
     o.connect(g).connect(a.destination);
-    o.start(t + 0.05);
-    o.stop(t + 0.95);
+    o.start(t + at);
+    o.stop(t + at + 0.55);
   }
 }
 
@@ -92,10 +106,10 @@ export function initNotepad(form: HTMLFormElement) {
   text.addEventListener('keydown', (e) => {
     if (!soundOn || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     try {
-      if (e.key === 'Enter') bell();
-      else if (e.key === 'Backspace' || e.key === 'Delete') click('back');
-      else if (e.key === ' ') click('space');
-      else if (e.key.length === 1) click('key');
+      if (e.key === 'Enter') tap('enter');
+      else if (e.key === 'Backspace' || e.key === 'Delete') tap('back');
+      else if (e.key === ' ') tap('space');
+      else if (e.key.length === 1) tap('key');
     } catch { /* no audio, keep typing */ }
   });
 
@@ -130,7 +144,7 @@ export function initNotepad(form: HTMLFormElement) {
       if (!res.ok) throw new Error(out.error || 'Sending failed. Please email me directly.');
       form.reset();
       status.textContent = 'Sent. I will reply to your email soon.';
-      if (soundOn) try { bell(); } catch { /* ignore */ }
+      if (soundOn) try { chime(); } catch { /* ignore */ }
     } catch (err) {
       status.textContent = err instanceof Error ? err.message : 'Sending failed. Please email me directly.';
     } finally {
