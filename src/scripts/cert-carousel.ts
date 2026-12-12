@@ -1,15 +1,14 @@
 import { angleToFront, frontIndex } from '../lib/motion';
-import { ringSlots, slotView } from '../lib/ring';
+import { TURN_MS, ringSlots, slotView, turnAngle } from '../lib/ring';
 
 const GAP = 32; // px between cards along the ring
-const DEPTH = 150; // px the front card sits behind the screen plane
-const PERSPECTIVE = 1000; // must match .scene perspective in CertCarousel.astro
 const DRIFT = 2.6; // degrees per second of slow auto-rotation (fine pointers only)
 
 /**
- * Full-width cylinder carousel, seen from inside: certificates wrap around the viewer from the left edge of the page
- * to the right. The page holds each certificate once; copies (aria-hidden, not focusable) fill the rest of the ring.
- * Buttons, arrow keys, drag/swipe, clicking a side card and focus all turn the ring. It drifts slowly while idle.
+ * Outward cylinder carousel: certificates sit round the outside of a ring. The front one is zoomed in and the rest
+ * shrink and fade as they curve away. The page holds each certificate once. Copies (aria-hidden, not focusable) fill
+ * the rest of the ring. Buttons, arrow keys, drag/swipe, clicking a side card and focus all turn the ring, animated
+ * here frame by frame so a drag always starts from where the cards are. It drifts slowly while idle.
  */
 export function initCertCarousel(root: HTMLElement) {
   const ring = root.querySelector<HTMLElement>('[data-ring]')!;
@@ -22,16 +21,18 @@ export function initCertCarousel(root: HTMLElement) {
   let slots: HTMLElement[] = originals;
   let count = n, step = 360 / n, radius = 0, angle = 0;
   let drag: { x: number; start: number; moved: boolean } | null = null;
+  let turn: { from: number; to: number; t0: number } | null = null;
   let paused = false, inView = false, raf = 0, last = 0;
 
   const pad = (v: number) => String(v).padStart(2, '0');
 
-  function render(animate = true) {
-    ring.style.transition = animate ? '' : 'none';
-    ring.style.transform = `translateZ(${radius - DEPTH}px) rotateY(${-angle}deg)`;
+  function render() {
     const front = frontIndex(angle, count);
     slots.forEach((c, i) => {
-      const v = slotView(i, angle, count, radius, DEPTH, PERSPECTIVE);
+      const v = slotView(i, angle, count);
+      // Each card carries its full place on the ring. A rotated ring layer would break clicks near 90° (Chrome
+      // hit-tests through it), so the ring itself stays flat.
+      c.style.transform = `translateZ(${-radius}px) rotateY(${i * step + angle}deg) translateZ(${radius}px) scale(${v.scale.toFixed(3)})`;
       c.style.setProperty('--dim', (1 - v.opacity).toFixed(3));
       c.style.visibility = v.opacity > 0.01 ? '' : 'hidden';
       c.classList.toggle('is-front', i === front);
@@ -58,25 +59,41 @@ export function initCertCarousel(root: HTMLElement) {
       count = next;
       step = 360 / count;
       angle = angleToFront(angle, frontIndex(angle, count), count);
+      turn = null;
     }
     root.classList.add('is-3d');
     radius = Math.round((count * (w + GAP)) / (2 * Math.PI));
-    slots.forEach((c, i) => (c.style.transform = `rotateY(${-i * step}deg) translateZ(${-radius}px)`));
-    render(false);
+    scene.style.perspective = `${Math.max(1000, Math.round(radius * 1.5))}px`;
+    render();
   }
 
-  const current = () => frontIndex(angle, count);
-  const go = (slot: number) => { angle = angleToFront(angle, ((slot % count) + count) % count, count); render(); };
+  // The slot the ring is at, or turning to, so quick repeated presses each move one card.
+  const current = () => frontIndex(turn ? turn.to : angle, count);
+  const go = (slot: number) => {
+    const to = angleToFront(turn ? turn.to : angle, ((slot % count) + count) % count, count);
+    if (reduce) { turn = null; angle = to; render(); return; }
+    turn = { from: angle, to, t0: performance.now() };
+    wake();
+  };
 
-  // Slow drift while idle and on screen.
+  // One loop runs a turn, then the slow drift while idle and on screen.
   const tick = (t: number) => {
     raf = 0;
-    if (paused || drag || !inView || document.hidden) { last = 0; return; }
-    if (last) { angle += (DRIFT * Math.min(64, t - last)) / 1000; render(false); }
+    if (turn) {
+      const elapsed = t - turn.t0;
+      angle = turnAngle(turn.from, turn.to, elapsed);
+      if (elapsed >= TURN_MS) turn = null;
+      render();
+      last = 0;
+      raf = requestAnimationFrame(tick);
+      return;
+    }
+    if (!fine || reduce || paused || drag || !inView || document.hidden) { last = 0; return; }
+    if (last) { angle += (DRIFT * Math.min(64, t - last)) / 1000; render(); }
     last = t;
     raf = requestAnimationFrame(tick);
   };
-  const wake = () => { if (fine && !reduce && !raf) raf = requestAnimationFrame(tick); };
+  const wake = () => { if (!raf && (turn || (fine && !reduce))) raf = requestAnimationFrame(tick); };
   const hold = (on: boolean) => { paused = on; if (!on) wake(); };
   root.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') hold(true); });
   root.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') hold(false); });
@@ -100,10 +117,16 @@ export function initCertCarousel(root: HTMLElement) {
   addEventListener('pointermove', (e) => {
     if (!drag) return;
     const dx = e.clientX - drag.x;
-    if (Math.abs(dx) > 6 && !drag.moved) { drag.moved = true; scene.setPointerCapture?.(e.pointerId); }
+    if (Math.abs(dx) > 6 && !drag.moved) {
+      // Take over from any turn in progress, from where the cards are now.
+      drag.moved = true;
+      turn = null;
+      drag.start = angle + (dx / (radius || 1)) * (180 / Math.PI);
+      scene.setPointerCapture?.(e.pointerId);
+    }
     if (!drag.moved) return;
     angle = drag.start - (dx / (radius || 1)) * (180 / Math.PI); // the ring follows the finger
-    render(false);
+    render();
   });
   const end = () => {
     if (!drag) return;

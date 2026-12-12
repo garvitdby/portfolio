@@ -41,6 +41,7 @@
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --radius: 1.25rem;
   --container: 76rem;
+  --edge: clamp(1.25rem, 3vw, 3rem); /* page-edge gap for the header and menu */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Legacy aliases: still used by step 3 components until R4–R7 replace them */
@@ -75,6 +76,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* The scrollbar keeps its space while the loader or the menu locks scrolling, so the page never jumps sideways. */
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; scrollbar-gutter: stable; }
+/* Big screens: from 1600px wide the whole site scales up smoothly, to 125% at 2400px and above (27" monitors). */
+@media (min-width: 1600px) { html { font-size: min(125%, calc(100% + (100vw - 1600px) / 200)); } }
 @media (prefers-reduced-motion: no-preference) { html:not(.lenis) { scroll-behavior: smooth; } }
 body { margin: 0; background: var(--ground); color: var(--body); font: 400 1rem/1.65 var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 img { max-width: 100%; height: auto; display: block; }

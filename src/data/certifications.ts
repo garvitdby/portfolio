@@ -44,7 +44,7 @@ export const certifications: Certification[] = [
     issued: '2024-03-30',
     expires: '2027-03-30',
     pdf: '/certificates/aws-cloud-practitioner.pdf',
-    verifyUrl: 'https://aws.amazon.com/verification',
+    verifyUrl: 'https://cp.certmetrics.com/amazon/en/public/verify/credential/d6d50527a7ed4c8c9ea77ec654dab133',
     credentialId: 'd6d50527a7ed4c8c9ea77ec654dab133',
   },
 ];

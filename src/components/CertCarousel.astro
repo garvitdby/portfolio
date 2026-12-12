@@ -20,7 +20,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         {certifications.map((c, i) => (
           <li class="cert" style={`--card: ${cardVar(tintAt(i + 1))}`} data-cert aria-roledescription="slide" aria-label={`${i + 1} of ${certifications.length}`}>
             <a class="thumb" href={c.pdf} target="_blank" rel="noopener">
-              <Image src={previewFor(c.pdf)} alt="" widths={[320, 480, 640]} sizes="19rem" loading="lazy" draggable="false" />
+              <Image src={previewFor(c.pdf)} alt="" widths={[480, 640, 960]} sizes="(min-width: 1600px) 40rem, min(92vw, 32rem)" loading="lazy" draggable="false" />
               <span class="sr-only">Open the {c.title} certificate (PDF)</span>
               <span class="open mono" aria-hidden="true">Open PDF ↗</span>
             </a>
@@ -53,19 +53,23 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 <style>
   .certs { padding-block: clamp(4rem, 9vw, 6rem); overflow-x: clip; }
-  .carousel { margin-top: 1.5rem; outline-offset: -2px; }
+  /* Card size, shared by the plain scroller and the 3D ring: wide and short, like the Selected work cards. */
+  .carousel { --cw: min(82vw, 28rem); --ch: 24.5rem; margin-top: 1.5rem; outline-offset: -2px; }
   .ring { list-style: none; margin: 0; display: flex; gap: 1.25rem; padding: 0.5rem max(1.25rem, (100vw - var(--container)) / 2) 1rem; overflow-x: auto; scroll-snap-type: x mandatory; }
-  .cert { flex: 0 0 19rem; scroll-snap-align: center; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card, var(--s1)); overflow: hidden; }
-  .thumb { position: relative; display: block; background: var(--s2); border-bottom: 1px solid var(--line); }
-  .thumb img { width: 100%; height: auto; aspect-ratio: 1000 / 773; object-fit: cover; object-position: top; user-select: none; }
+  /* Minimal bezels: hairline border, small radius, tight padding. */
+  .cert { flex: 0 0 var(--cw); scroll-snap-align: center; display: flex; flex-direction: column; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 0.75rem; background: var(--card, var(--s1)); overflow: hidden; }
+  .thumb { position: relative; display: block; background: var(--s2); }
+  /* A wide crop of the certificate's top half (logo, name, title). The full page opens with Open PDF. */
+  .thumb img { width: 100%; height: auto; aspect-ratio: 2.2 / 1; object-fit: cover; object-position: top; user-select: none; }
   .open { position: absolute; right: 0.6rem; bottom: 0.6rem; padding: 0.3rem 0.55rem; border-radius: 999px; background: var(--ink); color: var(--ground); opacity: 0; transition: opacity 0.25s; }
   .thumb:hover .open, .thumb:focus-visible .open { opacity: 1; }
-  .body { padding: 1.1rem 1.2rem 1.3rem; display: flex; flex-direction: column; flex: 1; }
+  .body { padding: 0.8rem 0.9rem 0.95rem; display: flex; flex-direction: column; flex: 1; }
   .issuer { margin-bottom: 0.5rem; text-transform: none; letter-spacing: 0; }
-  h3 { font-size: 1.15rem; line-height: 1.25; margin-bottom: 0.9rem; }
-  .dates { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 0.9rem; margin: 0 0 0.9rem; }
-  .dates dd { margin: 0; color: var(--body); }
-  .cred { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.9rem; text-transform: none; }
+  h3 { font-size: 1.1rem; line-height: 1.25; margin-bottom: 0.6rem; }
+  /* Dates on one line (Issued on … Expires on …) to keep the card short. */
+  .dates { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; margin: 0 0 0.6rem; }
+  .dates dd { margin: 0 0.6rem 0 0; color: var(--body); }
+  .cred { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.6rem; text-transform: none; }
   .cred code { font-size: 0.68rem; word-break: break-all; color: var(--body); }
   .copy { padding: 0.3rem 0.6rem; font-size: 0.75rem; }
   .verify { margin-top: auto; font-weight: 500; }
@@ -74,23 +78,20 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .controls { display: none; }
 
   /*
-   * Full-width cylinder seen from inside (set up by src/scripts/cert-carousel.ts): the certificates wrap around the
-   * viewer from the left edge of the page to the right. Perspective must match PERSPECTIVE in the script.
+   * Outward cylinder (set up by src/scripts/cert-carousel.ts): the front certificate is zoomed in, the rest shrink
+   * and curve away. The ring lets clicks through, so the front card's links always get them.
    */
   .carousel:global(.is-3d) .controls { display: flex; }
-  .carousel:global(.is-3d) .scene { position: relative; width: 100%; height: 36rem; perspective: 1000px; perspective-origin: 50% 50%; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
+  .carousel:global(.is-3d) .scene { position: relative; width: 100%; height: calc(var(--ch) + 5rem); perspective: 62.5rem; perspective-origin: 50% 50%; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
   .carousel:global(.is-3d) .scene:active { cursor: grabbing; }
-  .carousel:global(.is-3d) .ring { position: absolute; left: 50%; top: 2.5rem; width: 19rem; height: 31rem; margin-left: -9.5rem; padding: 0; overflow: visible; display: block; transform-style: preserve-3d; transition: transform 0.9s var(--ease-out); will-change: transform; }
-  .carousel:global(.is-3d) .cert { position: absolute; inset: 0; backface-visibility: hidden; box-shadow: 0 30px 60px -40px rgb(0 0 0 / 0.5); }
+  .carousel:global(.is-3d) .ring { position: absolute; left: 50%; top: 2.5rem; width: var(--cw); height: var(--ch); margin-left: calc(var(--cw) / -2); padding: 0; overflow: visible; display: block; transform-style: preserve-3d; pointer-events: none; }
+  .carousel:global(.is-3d) .cert { position: absolute; inset: 0; backface-visibility: hidden; pointer-events: auto; box-shadow: 0 18px 40px -30px rgb(0 0 0 / 0.45); }
   /* Side cards fade into the page with a cover, not opacity, so their text keeps full contrast for checkers. */
   .carousel:global(.is-3d) .cert::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--ground); opacity: var(--dim, 0); pointer-events: none; }
   .carousel:global(.is-3d) .cert:not(:global(.is-front)) { cursor: pointer; }
   @media (max-width: 30rem) {
-    .cert { flex-basis: 16rem; }
-    .carousel:global(.is-3d) .ring { width: 16rem; margin-left: -8rem; height: 29rem; }
-    .carousel:global(.is-3d) .scene { height: 33rem; }
+    .carousel { --ch: 24rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .carousel:global(.is-3d) .ring { transition: none; } }
 </style>
 
 <script>
