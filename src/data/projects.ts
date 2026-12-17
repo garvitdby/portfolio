@@ -70,6 +70,7 @@ const allProjects: Project[] = [
       'Scores any wallet on 9 chains (Ethereum, Polygon, Bitcoin, Bitcoin Cash, Solana, TRON, Litecoin, Dogecoin, Dash) against 1,065 OFAC-sanctioned addresses and 653 exchange wallets. Every point of the 0–100 score names its reason and the transactions behind it.',
       'The risk engine runs in the browser on one free Cloudflare Worker: a JavaScript port of the Python engine, checked against it by 21 shared parity cases, so searched wallets are never stored.',
       'AI summaries (Groq) are rejected if they mention an address, number or score not in the computed facts. A downloadable Markdown case file lists every transfer with its full source and destination address.',
+      'Benchmarked on the Elliptic Bitcoin dataset (204k transactions, temporal split), CPU only: Random Forest reaches illicit-class F1 0.80 and PR-AUC 0.78, a two-layer GCN 0.59, in line with the published results.',
     ],
     links: { live: 'https://cryptocop.garvitdubey.me' },
     architecture: {
