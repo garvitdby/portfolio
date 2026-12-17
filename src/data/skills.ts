@@ -33,7 +33,7 @@ export const skillGroups: SkillGroup[] = [
     name: 'Graph ML',
     skills: ['Graph Neural Networks (GNN)', 'GCN', 'GAT'],
     evidence: 'Resume',
-    tradeoffRefs: [{ project: 'cryptocop', choice: 'GCN embeddings alongside classic graph metrics' }],
+    tradeoffRefs: [{ project: 'cryptocop', choice: 'Explainable heuristics for the live risk score' }],
   },
   {
     name: 'Data Analysis & Visualization',

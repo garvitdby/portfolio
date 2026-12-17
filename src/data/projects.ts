@@ -67,32 +67,32 @@ const allProjects: Project[] = [
     year: '2025',
     stack: ['Python', 'JavaScript', 'Cloudflare Workers', 'NetworkX', 'Graph Neural Networks', 'Groq LLM', 'OFAC SDN'],
     highlights: [
-      'Scores any wallet on 9 chains (Ethereum, Polygon, Bitcoin, Bitcoin Cash, Solana, TRON, Litecoin, Dogecoin, Dash) against 1,065 OFAC-sanctioned addresses and 653 exchange wallets. Every point of the 0–100 score names its reason and the transactions behind it.',
-      'The risk engine runs in the browser on one free Cloudflare Worker: a JavaScript port of the Python engine, checked against it by 21 shared parity cases, so searched wallets are never stored.',
+      'Scores any wallet on 11 chains (Ethereum, Polygon, Arbitrum, BSC, Bitcoin, Bitcoin Cash, Litecoin, Dogecoin, Dash, Solana, TRON), plus an address-only check for Monero and Zcash, against 1,065 OFAC-sanctioned addresses, 657 exchange wallets and public phishing and exploit lists. Every point of the 0–100 score names its reason and the transactions behind it.',
+      'The risk engine runs in the browser on one free Cloudflare Worker: a JavaScript port of the Python engine, checked against it by 45 shared parity cases, so searched wallets are never stored.',
       'AI summaries (Groq) are rejected if they mention an address, number or score not in the computed facts. A downloadable Markdown case file lists every transfer with its full source and destination address.',
       'Benchmarked on the Elliptic Bitcoin dataset (204k transactions, temporal split), CPU only: Random Forest reaches illicit-class F1 0.80 and PR-AUC 0.78, a two-layer GCN 0.59, in line with the published results.',
     ],
     links: { live: 'https://cryptocop.garvitdubey.me' },
     architecture: {
       pipeline: [
-        'Chain APIs (Etherscan V2, Helius, TronGrid, Esplora, BlockCypher, Haskoin)',
+        'Chain APIs (Etherscan V2, NodeReal, Helius, TronGrid, Esplora, BlockCypher, Haskoin) and bridge APIs',
         'Worker proxy: hides API keys, caches, rate-limits',
         'Normalization into one transfer schema (block times only)',
-        'Labels: OFAC SDN, eth-labels, curated (each with source and date)',
+        'Labels: OFAC SDN, eth-labels, Forta, curated (each with source and date)',
         'Explainable risk engine in the browser (parity-tested port of Python)',
         'Graph view, fact-checked AI summary, Markdown case report',
       ],
       tradeoffs: [
         {
-          choice: 'GCN embeddings alongside classic graph metrics',
-          over: 'graph metrics alone',
-          why: 'Embeddings capture neighbourhood patterns around a wallet that single-node scores like PageRank miss.',
+          choice: 'Explainable heuristics for the live risk score',
+          over: 'a graph neural network classifier',
+          why: 'On the Elliptic benchmark a Random Forest on the raw features beat a GCN (F1 0.80 vs 0.59) and GCN embeddings added nothing, and every point of the score must name its reason.',
           confirmed: true,
         },
         {
-          choice: 'CLI tools',
-          over: 'a web dashboard',
-          why: 'Investigations stay scriptable and repeatable step by step.',
+          choice: 'A browser-side engine on one free Worker',
+          over: 'a hosted Python backend',
+          why: 'Zero hosting cost and no server that stores searched wallets. Shared parity cases keep the JavaScript port identical to the Python source.',
           confirmed: true,
         },
         {
