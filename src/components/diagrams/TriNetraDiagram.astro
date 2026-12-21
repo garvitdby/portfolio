@@ -1,0 +1,49 @@
+---
+// TriNetra architecture: one set of ONNX models feeds two runtimes (browser and local CLI).
+// HTML, not SVG, so the labels reflow and stay readable on a phone.
+const lanes = [
+  {
+    name: 'In the browser',
+    where: 'trinetra.garvitdubey.me · static Cloudflare site, no server',
+    steps: ['Webcam or a photo', 'Web worker: ONNX Runtime Web (WASM, CPU)', 'Weapon · fire/smoke · COCO person + objects', 'IoU tracker + Guarded Object zone rules', 'Boxes, zones and event banner on screen'],
+    foot: 'Frames and photos never leave the device.',
+  },
+  {
+    name: 'On your machine',
+    where: 'cli.py · webcam, RTSP or video file',
+    steps: ['Frames via OpenCV', 'ONNX Runtime (Python, CPU)', 'Same three models', 'ByteTrack + the same zone rules', 'Snapshot, SQLite event log, opt-in ntfy / Telegram push'],
+    foot: 'A snapshot leaves the device only if push is turned on.',
+  },
+];
+---
+<figure class="diagram" aria-labelledby="tn-diagram-cap">
+  <div class="models mono">FP16 ONNX models · Hugging Face Hub, pinned revision, SHA-256 checked</div>
+  <div class="lanes">
+    {lanes.map((l) => (
+      <section class="lane" aria-label={l.name}>
+        <h3 class="lane-name">{l.name}</h3>
+        <p class="where mono">{l.where}</p>
+        <ol class="flow" role="list">{l.steps.map((s) => <li>{s}</li>)}</ol>
+        <p class="foot">{l.foot}</p>
+      </section>
+    ))}
+  </div>
+  <p class="shared mono">Both runtimes replay the same JSON test vectors, so decoding and rules match exactly.</p>
+  <figcaption id="tn-diagram-cap" class="sr-only">TriNetra architecture: the same ONNX models run in the browser and in the local CLI.</figcaption>
+</figure>
+
+<style>
+  .diagram { margin: 0; display: grid; gap: 0.9rem; }
+  .models, .shared { margin: 0; padding: 0.7rem 1rem; border: 1px dashed var(--line); border-radius: 0.75rem; font-size: 0.78rem; text-align: center; color: var(--body); }
+  .lanes { display: grid; gap: 0.9rem; }
+  @media (min-width: 56rem) { .lanes { grid-template-columns: 1fr 1fr; } }
+  .lane { padding: 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--s1); }
+  .lane-name { margin: 0; font-size: 1.1rem; }
+  .where { margin: 0.25rem 0 1rem; font-size: 0.75rem; color: var(--muted); }
+  .flow { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.4rem; }
+  .flow li { position: relative; padding: 0.55rem 0.8rem; border: 1px solid var(--line); border-radius: 0.6rem; background: var(--ground); font-size: 0.88rem; color: var(--ink); }
+  .flow li + li::before { content: ''; position: absolute; left: 1.2rem; top: -1.4rem; height: 1.4rem; width: 1px; background: var(--muted); }
+  .flow li + li::after { content: ''; position: absolute; left: calc(1.2rem - 3px); top: -7px; border: 3.5px solid transparent; border-top: 5px solid var(--muted); }
+  .flow li:first-child { border-color: var(--accent-fill); }
+  .foot { margin: 1rem 0 0; font-size: 0.82rem; color: var(--muted); }
+</style>

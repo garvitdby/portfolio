@@ -28,7 +28,7 @@ describe('exported projects', () => {
 
   it('hold back every unconfirmed trade-off in the raw data', () => {
     expect(unconfirmedTradeoffCount).toBe(0);
-    expect(projects.flatMap((p) => p.architecture.tradeoffs)).toHaveLength(15);
+    expect(projects.flatMap((p) => p.architecture.tradeoffs)).toHaveLength(16);
   });
 
   it('never publish PaperStocks trade-offs (owner decision)', () => {

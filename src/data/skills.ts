@@ -25,7 +25,7 @@ export const skillGroups: SkillGroup[] = [
     skills: ['scikit-learn', 'TensorFlow', 'TensorFlow Lite', 'Keras', 'Hugging Face Transformers', 'YOLO', 'Ultralytics', 'OpenCV', 'NLP', 'Computer Vision', 'Model Evaluation & Optimization', 'Hyperparameter Tuning'],
     evidence: 'Resume, Machine Learning and Deep Learning specializations',
     tradeoffRefs: [
-      { project: 'trinetra', choice: 'Quantized TensorFlow Lite models' },
+      { project: 'trinetra', choice: 'The same ONNX model files in the browser, CLI and API' },
       { project: 'spamurai', choice: 'Multinomial Naive Bayes' },
     ],
   },

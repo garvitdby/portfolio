@@ -9,6 +9,23 @@ export interface Tradeoff {
   confirmed?: true; // set only by the owner; without it a trade-off is never rendered, exported or indexed
 }
 
+/** A short looping demo (animated WebP in public/), with a still poster for reduced motion. */
+export interface Demo {
+  src: string;
+  poster: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+/** A table copied exactly from the project's own measured-metrics file. */
+export interface MetricsTable {
+  title: string;
+  note: string;
+  head: string[];
+  rows: string[][];
+}
+
 export interface Project {
   slug: string;
   name: string;
@@ -21,6 +38,9 @@ export interface Project {
   highlights: string[];
   links: { live?: string; repo?: string };
   architecture: { pipeline: string[]; tradeoffs: Tradeoff[] };
+  demo?: Demo;
+  metrics?: { source: string; tables: MetricsTable[] };
+  limitations?: string[];
 }
 
 /** The only way to read trade-offs: fails closed, keeps only confirmed: true. */
@@ -107,47 +127,106 @@ const allProjects: Project[] = [
   {
     slug: 'trinetra',
     name: 'TriNetra: Awake, Aware, Always',
-    tagline: 'Real-time AI video and image surveillance for public safety.',
-    status: 'In development',
+    tagline: 'Privacy-first CCTV analytics: weapon, fire/smoke and Guarded Object detection that runs in the browser.',
+    status: 'Live',
     featured: true,
     category: 'Applied AI',
     year: '2025',
-    stack: ['Python', 'YOLOv5', 'TensorFlow Lite', 'OpenCV', 'Transfer learning'],
+    stack: ['Python', 'ONNX Runtime', 'ONNX Runtime Web', 'YOLO11n', 'Ultralytics', 'Kaggle', 'OpenCV', 'ByteTrack', 'TypeScript', 'Preact', 'Vite', 'Cloudflare Workers', 'FastAPI', 'SQLite'],
+    // Every number here is copied from docs/metrics.md in the TriNetra repo (tests/trinetra-metrics.test.ts checks).
     highlights: [
-      'Multi-model real-time surveillance across CCTV feeds, using transfer learning for weapon detection, face recognition, fire/smoke and accident alerts.',
-      'ORB + FLANN feature matching and quantized models reach sub-500 ms latency on CPU and cut false positives by 35%.',
-      'Modular workflows with config-based toggling, automated timestamped alerts, and forensic logging of 200+ events across six AI modules.',
+      'Trained YOLO11n weapon and fire/smoke detectors on Kaggle and exported them to FP16 ONNX. They run on CPU in Python (52 ms and 49 ms per image) and entirely in the browser on a static Cloudflare site, so camera frames never leave the device and there is no server to pay for.',
+      'Weapon detector on a 1,660-image held-out test split grouped by source image: gun precision 0.880 and recall 0.762, heavy-weapon AP50 0.893. On the previous YOLOv5s model\'s own validation images, gun AP50 rose from 0.529 to 0.740 and heavy-weapon from 0.262 to 0.854.',
+      'Cut false alarms with a threshold tuned on the validation split and a 2-of-3 frame vote: 0 false alerts in 7.3 minutes of night-time home CCTV and 0.55 per minute in a kitchen clip. Knife (recall 0.069 on 29 test boxes) is reported but never raises an alert.',
+      'Built a Guarded Object rule engine (interaction, removal, loitering, intrusion) on tracked detections. The Python and TypeScript versions replay the same JSON test vectors. Alerts go to a SQLite event log and, opt-in, to the phone via ntfy or Telegram.',
     ],
-    links: {},
+    links: { live: 'https://trinetra.garvitdubey.me', repo: 'https://github.com/garvitdby/trinetra' },
     architecture: {
       pipeline: [
-        'CCTV / video / image input',
-        'OpenCV frame capture',
-        'ORB + FLANN feature matching for tracking',
-        'Quantized detection models (YOLOv5, TensorFlow Lite), toggled by config',
-        'Timestamped alerts + forensic event log',
+        'Webcam, uploaded photo (browser) or webcam, RTSP, video file (CLI)',
+        'FP16 ONNX models from the Hugging Face Hub, SHA-256 checked',
+        'ONNX Runtime Web in a worker (browser) or ONNX Runtime (Python), CPU only',
+        'YOLO11n detectors: weapon, fire/smoke, COCO person + objects',
+        'Tracking (ByteTrack in the CLI, IoU + Hungarian in the browser) and Guarded Object zone rules',
+        'Alerts: on-screen overlay in the browser. In the CLI, a snapshot, a SQLite event log and opt-in ntfy/Telegram push',
       ],
       tradeoffs: [
         {
-          choice: 'Quantized TensorFlow Lite models',
-          over: 'full-precision models',
-          why: 'Keeps inference under 500 ms on a CPU, with no GPU required.',
+          choice: 'All detection in the browser with ONNX Runtime Web',
+          over: 'a hosted inference API',
+          why: 'Zero hosting cost, and camera frames never leave the device.',
           confirmed: true,
         },
         {
-          choice: 'ORB + FLANN feature matching for tracking',
-          over: 'running full detection on every frame',
-          why: 'Lightweight matching follows objects between detections, saving CPU time.',
+          choice: 'The same ONNX model files in the browser, CLI and API',
+          over: 'PyTorch or TensorFlow at runtime',
+          why: 'Runs on CPU with no GPU, and every surface uses one set of weights.',
           confirmed: true,
         },
         {
-          choice: 'Config-based module toggling',
-          over: 'one always-on pipeline',
-          why: 'Only the modules a site needs consume compute.',
+          choice: 'JSON test vectors replayed by both Python and TypeScript',
+          over: 'porting the rules by hand',
+          why: "The browser's box decoding and Guarded Object rules are checked to match the Python output exactly.",
+          confirmed: true,
+        },
+        {
+          choice: 'Knife reported, never alerting',
+          over: 'alerting on every weapon class',
+          why: 'Knife recall is 0.069 on 29 test boxes, too low to trust as an alarm.',
           confirmed: true,
         },
       ],
     },
+    metrics: {
+      source: 'docs/metrics.md, generated 2026-12-21 by scripts/evaluate.py through the deployed ONNX pipeline on CPU',
+      tables: [
+        {
+          title: 'Weapon (box level)',
+          note: 'Held-out test split, 1660 images. Conf 0.45, IoU ≥ 0.5. Knife is experimental: reported, never alerts.',
+          head: ['Class', 'Boxes', 'P', 'R', 'AP50'],
+          rows: [
+            ['gun', '839', '0.880', '0.762', '0.834'],
+            ['heavy-weapon', '1053', '0.921', '0.817', '0.893'],
+            ['knife', '29', '1.000', '0.069', '0.127'],
+          ],
+        },
+        {
+          title: 'Fire / smoke (image level)',
+          note: 'A different source from the training data (D-Fire). An image counts as flagged if any box clears the threshold.',
+          head: ['Images', 'Precision', 'Recall', 'False-positive rate'],
+          rows: [['171', '0.884', '0.437', '0.060']],
+        },
+        {
+          title: 'False alerts on clips with no weapon or fire',
+          note: 'Sampled at 2 fps, 10 s alert cooldown, weapon needs 2 of the last 3 frames. nofire1 is home CCTV at night, nofire2 a kitchen with a lit gas stove, test_vid traffic.',
+          head: ['Module', 'Clip', 'Minutes', 'Frames alerting', 'Alert events', 'False alerts / min'],
+          rows: [
+            ['weapon', 'nofire1.mp4', '7.3', '0.0%', '0', '0.00'],
+            ['fire-smoke', 'nofire1.mp4', '7.3', '0.0%', '0', '0.00'],
+            ['weapon', 'nofire2.mp4', '5.4', '0.5%', '3', '0.55'],
+            ['fire-smoke', 'nofire2.mp4', '5.4', '1.5%', '2', '0.37'],
+            ['weapon', 'test_vid.mp4', '1.3', '0.0%', '0', '0.00'],
+          ],
+        },
+        {
+          title: 'CPU latency',
+          note: 'Median of 20 warm runs on one image, Intel i7 laptop, CPU only.',
+          head: ['Module', 'Model', 'ms'],
+          rows: [
+            ['weapon', 'weapon_yolo11n_fp16.onnx', '52'],
+            ['fire-smoke', 'fire_smoke_yolo11n_fp16.onnx', '49'],
+          ],
+        },
+      ],
+    },
+    limitations: [
+      'Decision support only: it misses things and raises false alarms, so a person must check every alert.',
+      'Knife recall is 0.069 on 29 test boxes, so knife is reported but never alerts.',
+      'Fire/smoke recall is 0.437 on images unlike its training data, and one smoke clip had no frames flagged.',
+      'In a kitchen clip, appliances and steel bottles caused 0.55 false weapon alerts per minute.',
+      'Guarded Object has not been evaluated with numbers yet. In the browser, track ids can swap when two people cross slowly.',
+      'The browser runs on CPU (WebAssembly) only. The WebGPU build is over Cloudflare’s 25 MiB per-file limit.',
+    ],
   },
   {
     slug: 'mailmind',
