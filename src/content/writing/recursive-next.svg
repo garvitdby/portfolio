@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="800" height="640" role="img" aria-label="REINFORCEMENT LEARNING, changes: the policy, checked by: a reward. RECURSIVE AI, changes: the answer or the code, checked by: tests or a judge. GROUNDED LEARNING, changes: memory, model, goals, checked by: what really happened.">
+<style>
+:root{--s:#efece5;--g:#f6f4ef;--i:#0d0f13;--b:#2c3038;--m:#5c616a;--l:#cfc9bc;--a:#ff6a2b}
+@media (prefers-color-scheme:dark){:root{--s:#171b22;--g:#0c0e13;--i:#f6f8fb;--b:#c9cfda;--m:#8790a0;--l:#39414f}}
+text{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:var(--b);font-size:12px}
+.t{fill:var(--i);font-weight:600;font-size:13px}.m{fill:var(--m)}.c{text-anchor:middle}
+.box{fill:var(--g);stroke:var(--l)}.dash{fill:none;stroke:var(--m);stroke-dasharray:4 4}
+.ln{fill:none;stroke:var(--m);stroke-width:1.4}.hd{fill:var(--m)}.dot{fill:var(--a)}
+.o0{transform-origin:64px 62px}.o1{transform-origin:64px 160px}.o2{transform-origin:64px 258px}@media (prefers-reduced-motion:no-preference){.o0,.o1,.o2{animation:spin 6s linear infinite}.in{transform-origin:64px 160px;animation:spin 3s linear infinite}.out{animation:out 6s ease-out infinite}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes out{0%{opacity:0;transform:translateX(-6px)}30%,70%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+</style>
+<rect width="400" height="320" rx="14" fill="var(--s)"/>
+<circle class="ln" cx="64" cy="62" r="30"/><g class="o0"><circle class="dot" cx="64" cy="32" r="5.5"/></g><text class="t" x="128" y="48">REINFORCEMENT LEARNING</text><text x="128" y="68">changes: the policy</text><text x="128" y="87">checked by: a reward</text>
+<circle class="ln" cx="64" cy="160" r="30"/><circle class="ln" cx="64" cy="160" r="16"/><g class="in"><circle class="dot" cx="64" cy="144" r="4"/></g><g class="o1"><circle class="dot" cx="64" cy="130" r="5.5"/></g><text class="t" x="128" y="146">RECURSIVE AI</text><text x="128" y="166">changes: the answer or the code</text><text x="128" y="185">checked by: tests or a judge</text>
+<circle class="ln" cx="64" cy="258" r="30"/><circle class="dash" cx="64" cy="258" r="42"/><g class="out"><path class="ln" d="M50 258H72"/><path class="hd" d="M79 258l-7-4v8z"/></g><g class="o2"><circle class="dot" cx="64" cy="228" r="5.5"/></g><text class="t" x="128" y="244">GROUNDED LEARNING</text><text x="128" y="264">changes: memory, model, goals</text><text x="128" y="283">checked by: what really happened</text>
+</svg>

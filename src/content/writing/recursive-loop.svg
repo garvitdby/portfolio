@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="800" height="500" role="img" aria-label="A draft goes to a check. If it fails, the reason goes back and the draft is fixed. If it passes, it ships.">
+<style>
+:root{--s:#efece5;--g:#f6f4ef;--i:#0d0f13;--b:#2c3038;--m:#5c616a;--l:#cfc9bc;--a:#ff6a2b}
+@media (prefers-color-scheme:dark){:root{--s:#171b22;--g:#0c0e13;--i:#f6f8fb;--b:#c9cfda;--m:#8790a0;--l:#39414f}}
+text{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:var(--b);font-size:12px}
+.t{fill:var(--i);font-weight:600;font-size:13px}.m{fill:var(--m)}.c{text-anchor:middle}
+.box{fill:var(--g);stroke:var(--l)}.dash{fill:none;stroke:var(--m);stroke-dasharray:4 4}
+.ln{fill:none;stroke:var(--m);stroke-width:1.4}.hd{fill:var(--m)}.dot{fill:var(--a)}
+.dot{transform:translate(330px,112px)}@media (prefers-reduced-motion:no-preference){.dot{animation:go 7s linear infinite}}
+@keyframes go{0.0%{transform:translate(70px,112px)}17.8%{transform:translate(200px,112px)}29.2%{transform:translate(200px,196px)}47.0%{transform:translate(70px,196px)}58.5%{transform:translate(70px,112px)}76.2%{transform:translate(200px,112px)}94.0%,100%{transform:translate(330px,112px)}}
+.h{fill:none;stroke:var(--a);stroke-width:2;opacity:0}.h2{opacity:1}@media (prefers-reduced-motion:no-preference){.h0{animation:h0 7s linear infinite}.h1{animation:h1 7s linear infinite}.h2{animation:h2 7s linear infinite}}
+@keyframes h0{0%{opacity:1}6%{opacity:1}7%{opacity:0}55%{opacity:0}56%{opacity:1}64%{opacity:1}65%{opacity:0}100%{opacity:0}}@keyframes h1{0%{opacity:0}11%{opacity:0}12%{opacity:1}20%{opacity:1}21%{opacity:0}69%{opacity:0}70%{opacity:1}82%{opacity:1}83%{opacity:0}100%{opacity:0}}@keyframes h2{0%{opacity:0}87%{opacity:0}88%{opacity:1}100%{opacity:1}}
+</style>
+<rect width="400" height="250" rx="14" fill="var(--s)"/>
+<rect class="dash" x="110" y="20" width="180" height="32" rx="8"/><text class="c" x="200" y="40">tests, rules, reality</text>
+<path class="ln" d="M200 52V84"/><path class="hd" d="M200 89l-4-7h8z"/>
+<path class="ln" d="M116 112H148M246 112H278M200 135V196H70V141"/><path class="hd" d="M154 112l-7-4v8z"/><path class="hd" d="M284 112l-7-4v8z"/><path class="hd" d="M70 136l-4 7h8z"/>
+<circle class="dot" r="6"/>
+<rect class="box" x="24" y="89" width="92" height="46" rx="8"/><text class="t c" x="70" y="116.5">DRAFT</text><rect class="box" x="154" y="89" width="92" height="46" rx="8"/><text class="t c" x="200" y="116.5">CHECK</text><rect class="box" x="284" y="89" width="92" height="46" rx="8"/><text class="t c" x="330" y="116.5">SHIP</text><rect class="h h0" x="24" y="89" width="92" height="46" rx="8"/><rect class="h h1" x="154" y="89" width="92" height="46" rx="8"/><rect class="h h2" x="284" y="89" width="92" height="46" rx="8"/>
+<text class="c" x="135" y="216">fail: send the reason back</text><text class="m c" x="330" y="154">pass</text>
+</svg>

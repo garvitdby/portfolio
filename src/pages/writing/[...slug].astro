@@ -69,6 +69,8 @@ const ld = post
   .prose :global(pre) { overflow-x: auto; padding: 1rem; border-radius: 0.75rem; background: var(--s2); border: 1px solid var(--line); }
   .prose :global(code) { font-family: var(--font-mono); font-size: 0.9em; }
   .prose :global(img) { display: block; width: 100%; max-width: 22rem; height: auto; margin-inline: auto; border-radius: 0.75rem; }
+  /* Drawn figures (SVG) use most of the column, photos stay smaller. */
+  .prose :global(img[src*='.svg']) { max-width: 36rem; }
   .prose :global(.credit) { margin-top: 0.5rem; text-align: center; font-size: 0.8rem; color: var(--muted); }
   .prose :global(.credit a) { color: inherit; }
   /* Tables scroll sideways on narrow screens instead of squeezing the columns. */

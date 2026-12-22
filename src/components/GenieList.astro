@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '../lib/format';
 import { readingTime } from '../lib/reading-time';
+import RecursiveAiScene from './scenes/RecursiveAiScene.astro';
 import SuperResolutionScene from './scenes/SuperResolutionScene.astro';
 
 interface Props {
@@ -10,7 +11,7 @@ interface Props {
 }
 const { posts } = Astro.props;
 // Animated card art per post, like the project cards. A post without one shows its thumbnail.
-const scenes: Record<string, any> = { 'image-super-resolution': SuperResolutionScene };
+const scenes: Record<string, any> = { 'image-super-resolution': SuperResolutionScene, 'recursive-ai': RecursiveAiScene };
 ---
 <ol class="genie" data-genie-list>
   {posts.map((p) => (
