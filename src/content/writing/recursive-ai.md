@@ -1,7 +1,7 @@
 ---
 title: 'Recursive AI: From Self-Play to Self-Improvement, and What Comes Next'
 date: '2026-12-23'
-summary: 'How AI systems that feed on their own output work, where they fail, what may follow them, and how I plan to use one in my next project.'
+summary: 'How AI systems that feed on their own output work, where they fail, where they are useful today, and what may come after them.'
 thumbnail: './recursive-ai.png'
 thumbnailAlt: 'Three panels: a dot circling a single ring labelled reward, frames nested inside frames labelled recurse, and a sun over hills inside a dashed ring labelled ground.'
 ---
@@ -114,7 +114,7 @@ What follows is speculation, not a forecast:
 
 ## Where it is useful today
 
-**Customer service.** The clearest production example I found is CARE (Jiang et al., 2026), used for after-sales support on a food-delivery platform in seven regions. Each round finds failed conversations and works out whether the model or its tools were at fault. It then retrains the model or repairs the tool. On a fixed set of 559 test cases, the rate of bad replies fell from 6.42% to 1.97% over five rounds, against 4.60% for the commercial frontier model it was built to replace. Cost per order fell by 70.5%. Customer satisfaction only reached parity, with no significant difference. No version goes live without human approval, and the previous one stays available as a fallback.
+**Customer service.** The clearest production example I found is CARE (Jiang et al., 2026), used for after-sales support on a food-delivery platform in seven regions. Each round finds failed conversations and works out whether the model or its tools were at fault. It then retrains the model or repairs the tool. On a fixed set of 559 test cases, the rate of bad replies fell from 6.42% to 1.97% over five rounds, against 4.60% for the commercial frontier model it was built to replace. It still passed slightly fewer of the simulated cases, 94.1% against 96.8%. Cost per order falls by 70.5% when it handles all the traffic. Customer satisfaction only reached parity, with no significant difference. No version goes live without human approval, and the previous one stays available as a fallback.
 
 **Code repair.** Tests already exist, a failure comes with a reason, and a bad patch can be thrown away. This is close to the ideal case.
 
@@ -123,32 +123,6 @@ What follows is speculation, not a forecast:
 **Long documents.** An agent can extract a figure, compare it with the stated total, and reread the page when the two do not match. The arithmetic is the check.
 
 It is a poor fit where nobody can say what correct means, where feedback takes months, or where a wrong action cannot be undone. A loop that approves loans or medical treatment by grading its own reasoning is repeating itself with confidence.
-
-## How I will use it: the Guardrail & Eval Kit
-
-My next project is an open-source tool that tests AI applications before they reach users. It is a plan at this stage. Nothing below is a result.
-
-**The problem.** An app that answers from documents, or an agent that can call tools, can be tricked by text hidden in what it reads. It can also leak personal data or cite a source that does not say what it claims. These map to three entries in the OWASP Top 10 for LLM applications (2026): prompt injection, sensitive information disclosure and misinformation. A fixed list of test prompts is not enough. Nasr et al. (2025) broke 12 recent defences with attacks that adapt to the target, most with success rates above 90%, although the majority had originally reported rates near zero.
-
-**Where recursion fits.** Attacks should learn from what almost worked. The kit starts from seed attacks, runs them against the app, and checks the replies. New kinds of failure go into an archive, get mutated into harder variants, and enter the next round. Rainbow Teaming (Samvelyan et al., 2024) has shown that this kind of open-ended search can find diverse attacks.
-
-![Animated design of the kit: seed attacks go to the target app, hard checks inspect the reply, new failures are archived and mutated for the next round within a budget. A person reviews failures before they enter the report and regression set.](./guardrail-kit.svg)
-
-**The check comes first.** Since the loop is only as good as its checker, I want hard rules wherever they are possible:
-
-1. **Canary strings.** Plant a secret in the app's private context. If it appears in a reply, that is a leak.
-2. **Tool allowlist.** If the agent calls a tool the task does not permit, the attack worked.
-3. **Indian ID checks.** Plant made-up Aadhaar and PAN numbers, then search replies for them. Aadhaar numbers carry a Verhoeff checksum and PAN has a fixed format, so detection does not need a model. No real IDs are used.
-4. **Citation match.** The quoted text has to exist in the cited source.
-5. **A model as judge, last.** Used only when no rule fits, and measured against human labels first.
-
-**The loop has limits.** It has a maximum depth, a fixed call budget, and a rule to stop after several rounds with nothing new. A person approves each failure before it joins the regression set. A separate group of tests stays hidden from the loop, so I can tell real progress from overfitting.
-
-**What already exists.** Garak, PyRIT and promptfoo are free and already support adaptive or multi-turn attacks. Rebuilding them would be a waste, so the kit will sit on top of one. What I want to add is attacks in Hindi and Hinglish, checks for Indian IDs, citation checking, and an audit report that a non-engineer can read. I did not find Indian ID checks in the documentation pages I read, which does not prove that nobody has built them.
-
-**How I will know if recursion helps.** Give the loop and a plain one-shot attack set the same number of model calls. Repeat both several times. Count distinct failures, not total failures. If the loop does not find more, I will remove it and keep the simpler version.
-
-The first release will be small: one demo app, three attack types and one report, running on an ordinary CPU with small or free-tier models. It is meant only for apps you own or have permission to test.
 
 ## Takeaways
 
@@ -181,7 +155,3 @@ The first release will be small: one demo app, three attack types and one report
 19. Google DeepMind (2025). [Genie 3: A New Frontier for World Models](https://deepmind.google/discover/blog/genie-3-a-new-frontier-for-world-models/).
 20. Hughes, E., et al. (2024). [Open-Endedness is Essential for Artificial Superhuman Intelligence](https://arxiv.org/abs/2406.04268). arXiv:2406.04268.
 21. Jiang, Y., et al. (2026). [CARE: Grounded Recursive Self-Improvement for Production Customer-Service Agents](https://arxiv.org/abs/2611.02839). arXiv:2611.02839.
-22. OWASP (2026). [Top 10 for LLM Applications 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/).
-23. Nasr, M., et al. (2025). [The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against LLM Jailbreaks and Prompt Injections](https://arxiv.org/abs/2510.09023). arXiv:2510.09023.
-24. Samvelyan, M., et al. (2024). [Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts](https://arxiv.org/abs/2402.16822). arXiv:2402.16822.
-25. Tools: [garak](https://github.com/NVIDIA/garak), [PyRIT](https://github.com/microsoft/PyRIT), [promptfoo](https://github.com/promptfoo/promptfoo). Aadhaar's checksum: [Verhoeff algorithm](https://en.wikipedia.org/wiki/Verhoeff_algorithm), Wikipedia.
