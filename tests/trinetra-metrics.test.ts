@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { projects } from '../src/data/projects';
 
 // TriNetra's numbers must come from its generated docs/metrics.md. That file lives in the TriNetra repo,
-// so these checks run only where it sits next to this repo (D:\projects), not in Workers Builds.
-const metricsFile = join(import.meta.dirname, '..', '..', 'Smart_Surveillence', 'docs', 'metrics.md');
+// so these checks run only on the owner's computer (repo in D:\projects), not in Workers Builds.
+const metricsFile = join(import.meta.dirname, '..', '..', 'projects', 'Smart_Surveillence', 'docs', 'metrics.md');
 const local = existsSync(metricsFile);
 const p = projects.find((x) => x.slug === 'trinetra')!;
 const publicFile = (src: string) => existsSync(join(import.meta.dirname, '..', 'public', src));

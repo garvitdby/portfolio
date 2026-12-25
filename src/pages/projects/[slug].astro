@@ -37,17 +37,19 @@ const next = projects[(index + 1) % projects.length];
         </div>
       </header>
 
-      <div class="art-panel" style={`--card: ${cardVar(tintAt(index))}`}><ProjectScene slug={p.slug} pipeline={p.architecture.pipeline} /></div>
+      <div class:list={{ showcase: p.demo }}>
+        <div class="art-panel" style={`--card: ${cardVar(tintAt(index))}`}><ProjectScene slug={p.slug} pipeline={p.architecture.pipeline} /></div>
 
-      {p.demo && (
-        <figure class:list={["demo", { portrait: p.demo.height > p.demo.width }]}>
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcset={p.demo.poster} />
-            <img src={p.demo.src} alt={p.demo.alt} width={p.demo.width} height={p.demo.height} decoding="async" />
-          </picture>
-          <figcaption class="mono">Screen recording of the live demo</figcaption>
-        </figure>
-      )}
+        {p.demo && (
+          <figure class:list={["demo", { portrait: p.demo.height > p.demo.width }]}>
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset={p.demo.poster} />
+              <img src={p.demo.src} alt={p.demo.alt} width={p.demo.width} height={p.demo.height} decoding="async" />
+            </picture>
+            <figcaption class="mono">Screen recording of the live demo</figcaption>
+          </figure>
+        )}
+      </div>
 
       <div class="body">
         <section aria-labelledby="hl">
@@ -124,6 +126,10 @@ const next = projects[(index + 1) % projects.length];
   .demo.portrait { max-width: 22rem; }
   .demo img { display: block; width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); background: var(--s1); }
   .demo figcaption { margin-top: 0.6rem; font-size: 0.75rem; color: var(--muted); }
+  @media (min-width: 56rem) {
+    .showcase { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: center; max-width: 68rem; margin-bottom: 3.5rem; }
+    .showcase > * { min-width: 0; margin: 0; }
+  }
   .extra { margin-top: 4rem; }
   .source { margin: -0.25rem 0 1.5rem; font-size: 0.75rem; color: var(--muted); }
   .tables { display: grid; gap: 2rem; }
