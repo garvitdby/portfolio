@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 340" width="800" height="680" role="img" aria-label="Timeline: 1965 Ultraintelligent machine, I. J. Good names the idea. 1995 TD-Gammon, self-play, one board game. 2017 AlphaZero, self-play, chess, shogi and Go. 2023 Reflexion, STOP, the loop moves into language. 2025 AlphaEvolve, DGM, TRM, RLM, code, agents, tiny nets, context. 2026 CARE, a live loop, with human sign-off.">
+<style>
+:root{--s:#efece5;--g:#f6f4ef;--i:#0d0f13;--b:#2c3038;--m:#5c616a;--l:#cfc9bc;--a:#ff6a2b}
+@media (prefers-color-scheme:dark){:root{--s:#171b22;--g:#0c0e13;--i:#f6f8fb;--b:#c9cfda;--m:#8790a0;--l:#39414f}}
+text{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:var(--b);font-size:12px}
+.t{fill:var(--i);font-weight:600;font-size:13px}.m{fill:var(--m)}.c{text-anchor:middle}
+.box{fill:var(--g);stroke:var(--l)}.dash{fill:none;stroke:var(--m);stroke-dasharray:4 4}
+.ln{fill:none;stroke:var(--m);stroke-width:1.4}.hd{fill:var(--m)}.dot{fill:var(--a)}
+.p{fill:var(--a)}.p{transform-box:fill-box;transform-origin:center}@media (prefers-reduced-motion:no-preference){.p0{animation:pulse 9s 0.0s ease-out infinite}.p1{animation:pulse 9s 1.5s ease-out infinite}.p2{animation:pulse 9s 3.0s ease-out infinite}.p3{animation:pulse 9s 4.5s ease-out infinite}.p4{animation:pulse 9s 6.0s ease-out infinite}.p5{animation:pulse 9s 7.5s ease-out infinite}}
+@keyframes pulse{0%{transform:scale(1)}5%{transform:scale(1.9)}16%,100%{transform:scale(1)}}
+</style>
+<rect width="400" height="340" rx="14" fill="var(--s)"/>
+<path class="ln" d="M84 36V301"/><text class="t" x="28" y="40.5">1965</text><circle class="p p0" cx="84" cy="36" r="5"/><text class="t" x="106" y="38">Ultraintelligent machine</text><text class="m" x="106" y="55">I. J. Good names the idea</text>
+<text class="t" x="28" y="93.5">1995</text><circle class="p p1" cx="84" cy="89" r="5"/><text class="t" x="106" y="91">TD-Gammon</text><text class="m" x="106" y="108">self-play, one board game</text>
+<text class="t" x="28" y="146.5">2017</text><circle class="p p2" cx="84" cy="142" r="5"/><text class="t" x="106" y="144">AlphaZero</text><text class="m" x="106" y="161">self-play, chess, shogi and Go</text>
+<text class="t" x="28" y="199.5">2023</text><circle class="p p3" cx="84" cy="195" r="5"/><text class="t" x="106" y="197">Reflexion, STOP</text><text class="m" x="106" y="214">the loop moves into language</text>
+<text class="t" x="28" y="252.5">2025</text><circle class="p p4" cx="84" cy="248" r="5"/><text class="t" x="106" y="250">AlphaEvolve, DGM, TRM, RLM</text><text class="m" x="106" y="267">code, agents, tiny nets, context</text>
+<text class="t" x="28" y="305.5">2026</text><circle class="p p5" cx="84" cy="301" r="5"/><text class="t" x="106" y="303">CARE</text><text class="m" x="106" y="320">a live loop, with human sign-off</text>
+</svg>
