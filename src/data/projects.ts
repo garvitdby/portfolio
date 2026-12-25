@@ -217,7 +217,7 @@ const allProjects: Project[] = [
         },
         {
           title: 'CPU latency',
-          note: 'Median of 20 warm runs on one image, Intel i7 laptop, CPU only.',
+          note: 'Median of 20 warm runs on one image, Intel i7 laptop, CPU only. A busy machine can be several times slower (about 5× in one measurement).',
           head: ['Module', 'Model', 'ms'],
           rows: [
             ['weapon', 'weapon_yolo11n_fp16.onnx', '52'],
