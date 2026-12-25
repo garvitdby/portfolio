@@ -1,0 +1,20 @@
+---
+import TriNetraDiagram from './diagrams/TriNetraDiagram.astro';
+
+interface Props {
+  slug: string;
+}
+// Architecture diagrams for projects that have one; others render nothing here (the pipeline list still shows).
+const diagrams: Record<string, any> = { trinetra: TriNetraDiagram };
+const Diagram = diagrams[Astro.props.slug];
+---
+{Diagram && (
+  <section class="extra" aria-labelledby="how">
+    <h2 id="how" class="eyebrow">How it works</h2>
+    <Diagram />
+  </section>
+)}
+
+<style>
+  .extra { margin-top: 4rem; }
+</style>

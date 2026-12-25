@@ -1,13 +1,13 @@
 ---
-// A camera frame is scanned, detection boxes lock on (face, vehicle, fire/smoke), and an alert is logged.
+// A camera frame is scanned, detection boxes lock on (person, guarded object, fire/smoke), and an alert is logged.
 const DUR = 6;
 const boxes = [
-  { x: 72, y: 58, w: 34, h: 38, label: 'FACE', at: 0.18 },
-  { x: 170, y: 120, w: 96, h: 50, label: 'VEHICLE', at: 0.42 },
+  { x: 70, y: 56, w: 38, h: 100, label: 'PERSON #1', at: 0.18 },
+  { x: 170, y: 120, w: 96, h: 50, label: 'GUARDED', at: 0.42 },
   { x: 292, y: 52, w: 64, h: 78, label: 'FIRE/SMOKE', at: 0.62 },
 ];
 ---
-<svg class="scene-svg" viewBox="0 0 400 250" role="img" aria-label="Animation: a CCTV frame is scanned, detection boxes lock on to a face, a vehicle and smoke, and a timestamped alert is logged.">
+<svg class="scene-svg" viewBox="0 0 400 250" role="img" aria-label="Animation: a CCTV frame is scanned, detection boxes lock on to a person, a guarded object and smoke, and a timestamped alert is logged.">
   <defs>
     <clipPath id="tn-clip"><rect x="20" y="20" width="360" height="176" rx="10" /></clipPath>
     <linearGradient id="tn-scan" x1="0" x2="0" y1="0" y2="1">
@@ -41,7 +41,7 @@ const boxes = [
   <g class="alert" style={`--dur:${DUR}s`}>
     <rect x="20" y="208" width="360" height="26" rx="8" />
     <circle cx="36" cy="221" r="3.5" />
-    <text x="48" y="224.5">ALERT LOGGED · FIRE/SMOKE · TIMESTAMPED</text>
+    <text x="48" y="224.5">ALERT LOGGED · FIRE/SMOKE · SNAPSHOT SAVED</text>
   </g>
 </svg>
 
