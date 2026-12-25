@@ -141,6 +141,13 @@ const allProjects: Project[] = [
       'Built a Guarded Object rule engine (interaction, removal, loitering, intrusion) on tracked detections. The Python and TypeScript versions replay the same JSON test vectors. Alerts go to a SQLite event log and, opt-in, to the phone via ntfy or Telegram.',
     ],
     links: { live: 'https://trinetra.garvitdubey.me', repo: 'https://github.com/garvitdby/trinetra' },
+    demo: {
+      src: '/projects/trinetra/demo.webp',
+      poster: '/projects/trinetra/demo-poster.webp',
+      alt: 'TriNetra on a phone: a zone is drawn around a laptop, a hand takes the laptop, and an interaction event is logged with a snapshot',
+      width: 480,
+      height: 942,
+    },
     architecture: {
       pipeline: [
         'Webcam, uploaded photo (browser) or webcam, RTSP, video file (CLI)',

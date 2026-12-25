@@ -40,7 +40,7 @@ const next = projects[(index + 1) % projects.length];
       <div class="art-panel" style={`--card: ${cardVar(tintAt(index))}`}><ProjectScene slug={p.slug} pipeline={p.architecture.pipeline} /></div>
 
       {p.demo && (
-        <figure class="demo">
+        <figure class:list={["demo", { portrait: p.demo.height > p.demo.width }]}>
           <picture>
             <source media="(prefers-reduced-motion: reduce)" srcset={p.demo.poster} />
             <img src={p.demo.src} alt={p.demo.alt} width={p.demo.width} height={p.demo.height} decoding="async" />
@@ -121,6 +121,7 @@ const next = projects[(index + 1) % projects.length];
   .facts { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 1rem; margin: 1.5rem 0 0; }
   .facts dd { margin: 0; color: var(--body); }
   .demo { margin: -1.5rem 0 3.5rem; max-width: 44rem; }
+  .demo.portrait { max-width: 22rem; }
   .demo img { display: block; width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); background: var(--s1); }
   .demo figcaption { margin-top: 0.6rem; font-size: 0.75rem; color: var(--muted); }
   .extra { margin-top: 4rem; }
