@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" width="800" height="540" role="img" aria-label="Bar chart after three tries: perfect checker 93.6%, passes half of the mistakes 74.4%, passes everything 60%.">
+<style>
+:root{--s:#efece5;--g:#f6f4ef;--i:#0d0f13;--b:#2c3038;--m:#5c616a;--l:#cfc9bc;--a:#ff6a2b}
+@media (prefers-color-scheme:dark){:root{--s:#171b22;--g:#0c0e13;--i:#f6f8fb;--b:#c9cfda;--m:#8790a0;--l:#39414f}}
+text{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:var(--b);font-size:12px}
+.t{fill:var(--i);font-weight:600;font-size:13px}.m{fill:var(--m)}.c{text-anchor:middle}
+.box{fill:var(--g);stroke:var(--l)}.dash{fill:none;stroke:var(--m);stroke-dasharray:4 4}
+.ln{fill:none;stroke:var(--m);stroke-width:1.4}.hd{fill:var(--m)}.dot{fill:var(--a)}
+.n1,.n2{opacity:0}.bar{fill:var(--a);transform-origin:20px 0}.trk{fill:var(--g);stroke:var(--l)}
+@media (prefers-reduced-motion:no-preference){.n1{animation:n1 9s infinite}.n2{animation:n2 9s infinite}.n3{animation:n3 9s infinite}.b0{animation:b0 9s cubic-bezier(.22,1,.36,1) infinite}.b1{animation:b1 9s cubic-bezier(.22,1,.36,1) infinite}.b2{animation:b2 9s cubic-bezier(.22,1,.36,1) infinite}}
+@keyframes n1{0%,28%{opacity:1}29%,100%{opacity:0}}@keyframes n2{0%,28%{opacity:0}29%,57%{opacity:1}58%,100%{opacity:0}}@keyframes n3{0%,57%{opacity:0}58%,100%{opacity:1}}
+@keyframes b0{0%,28%{transform:scaleX(0.6410)}36%,57%{transform:scaleX(0.8974)}65%,100%{transform:scaleX(1.0000)}}@keyframes b1{0%,28%{transform:scaleX(0.8065)}36%,57%{transform:scaleX(0.9677)}65%,100%{transform:scaleX(1.0000)}}@keyframes b2{0%,28%{transform:scaleX(1.0000)}36%,57%{transform:scaleX(1.0000)}65%,100%{transform:scaleX(1.0000)}}
+</style>
+<rect width="400" height="270" rx="14" fill="var(--s)"/>
+<text class="t" x="20" y="32">Correct answers delivered</text><text class="n1" x="380" y="32" text-anchor="end">up to 1 try</text><text class="n2" x="380" y="32" text-anchor="end">up to 2 tries</text><text class="n3" x="380" y="32" text-anchor="end">up to 3 tries</text>
+<text x="20" y="66">Perfect checker</text><text class="t n1" x="380" y="66" text-anchor="end">60%</text><text class="t n2" x="380" y="66" text-anchor="end">84%</text><text class="t n3" x="380" y="66" text-anchor="end">93.6%</text><rect class="trk" x="20" y="75" width="360" height="18" rx="4"/><rect class="bar b0" x="20" y="75" width="337.0" height="18" rx="4"/>
+<text x="20" y="128">Passes half of the mistakes</text><text class="t n1" x="380" y="128" text-anchor="end">60%</text><text class="t n2" x="380" y="128" text-anchor="end">72%</text><text class="t n3" x="380" y="128" text-anchor="end">74.4%</text><rect class="trk" x="20" y="137" width="360" height="18" rx="4"/><rect class="bar b1" x="20" y="137" width="267.8" height="18" rx="4"/>
+<text x="20" y="190">Passes everything</text><text class="t n1" x="380" y="190" text-anchor="end">60%</text><text class="t n2" x="380" y="190" text-anchor="end">60%</text><text class="t n3" x="380" y="190" text-anchor="end">60%</text><rect class="trk" x="20" y="199" width="360" height="18" rx="4"/><rect class="bar b2" x="20" y="199" width="216.0" height="18" rx="4"/><text class="m" x="20" y="250">Arithmetic, not a benchmark. 60% per try.</text>
+</svg>

@@ -37,4 +37,20 @@ describe('posts', () => {
       for (const r of refs) expect(readdirSync(dir), `${f} → ${r}`).toContain(r);
     }
   });
+  it('drawn figures move only when the reader allows motion', () => {
+    for (const f of readdirSync(dir).filter((n) => n.endsWith('.svg'))) {
+      const svg = readFileSync(join(dir, f), 'utf8');
+      const gated = [...svg.matchAll(/@media \(prefers-reduced-motion:no-preference\)\{.*\}/g)].map((m) => m[0]);
+      expect(gated.join(''), f).toContain('animation:');
+      expect(gated.reduce((rest, g) => rest.replace(g, ''), svg), f).not.toContain('animation:');
+    }
+  });
+  it('recursive-ai quotes the numbers its own formula gives', () => {
+    const correct = (p: number, f: number) => { const r = (1 - p) * (1 - f); return p * (1 + r + r * r); };
+    const files = ['recursive-ai.md', 'recursive-verifier.svg'].map((f) => readFileSync(join(dir, f), 'utf8'));
+    for (const [f, shown] of [[0, '93.6%'], [0.5, '74.4%'], [1, '60%']] as const) {
+      expect(`${Number((correct(0.6, f) * 100).toFixed(1))}%`).toBe(shown);
+      for (const text of files) expect(text).toContain(shown);
+    }
+  });
 });
