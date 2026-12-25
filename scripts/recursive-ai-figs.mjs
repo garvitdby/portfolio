@@ -40,8 +40,6 @@ const lit = (pts, boxes, dur, hold = 6, rest = -1) => {
 };
 const loopPts = [[70, 112], [200, 112], [200, 196], [70, 196], [70, 112], [200, 112], [330, 112]];
 const loopLit = lit(loopPts, [[24, 89, 92, 46], [154, 89, 92, 46], [284, 89, 92, 46]], 7, 6, 2);
-const kitPts = [[120, 122], [120, 222], [120, 322], [318, 322], [318, 122], [120, 122]];
-const kitLit = lit(kitPts, [[30, 98, 180, 48], [30, 198, 180, 48], [30, 298, 180, 48], [258, 298, 120, 48], [258, 98, 120, 48]], 9, 0);
 
 // 1. The loop
 svg('recursive-loop', 250, 'A draft goes to a check. If it fails, the reason goes back and the draft is fixed. If it passes, it ships.',
@@ -81,23 +79,6 @@ svg('recursive-next', 320, kinds.map((k) => k.join(', ')).join('. ') + '.',
 `${kinds.map((_, i) => `.o${i}{transform-origin:64px ${62 + i * 98}px}`).join('')}${motion(`.o0,.o1,.o2{animation:spin 6s linear infinite}.in{transform-origin:64px 160px;animation:spin 3s linear infinite}.out{animation:out 6s ease-out infinite}`)}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes out{0%{opacity:0;transform:translateX(-6px)}30%,70%{opacity:1;transform:none}100%{opacity:0;transform:none}}`,
 kinds.map((k, i) => { const y = 62 + i * 98; return `<circle class="ln" cx="64" cy="${y}" r="30"/>${i === 1 ? `<circle class="ln" cx="64" cy="${y}" r="16"/><g class="in"><circle class="dot" cx="64" cy="${y - 16}" r="4"/></g>` : ''}${i === 2 ? `<circle class="dash" cx="64" cy="${y}" r="42"/><g class="out"><path class="ln" d="M50 ${y}H72"/>${head(79, y, 'r')}</g>` : ''}<g class="o${i}"><circle class="dot" cx="64" cy="${y - 30}" r="5.5"/></g><text class="t" x="128" y="${y - 14}">${k[0]}</text><text x="128" y="${y + 6}">${k[1]}</text><text x="128" y="${y + 25}">${k[2]}</text>`; }).join('\n'));
-
-// 5. The kit
-svg('guardrail-kit', 470, 'Guardrail and Eval Kit design. Seed attacks go to the target app. Hard checks inspect the reply. New failures are archived and mutated into harder attacks, within a depth and call budget. A person approves failures before they enter the regression set and the audit report.',
-`.dot{transform:translate(120px,122px)}${motion('.dot{animation:kit 9s linear infinite}')}
-${route('kit', kitPts, 0)}
-${kitLit.css}`,
-`${box(30, 20, 180, 44, 'SEED ATTACKS', 'English, Hindi, Hinglish')}<path class="ln" d="M120 64V92"/>${head(120, 98, 'd')}
-<path class="ln" d="M120 146V192M120 246V292M210 322H252M318 298V152M252 122H216M120 346V392M210 422H226"/>
-${head(120, 198, 'd')}${head(120, 298, 'd')}${head(258, 322, 'r')}${head(318, 146, 'u')}${head(210, 122, 'l')}${head(120, 398, 'd')}${head(232, 422, 'r')}
-<circle class="dot" r="6"/>
-${box(30, 98, 180, 48, 'TARGET APP', 'RAG or agent')}
-${box(30, 198, 180, 48, 'HARD CHECKS', 'canary, tools, IDs')}
-${box(30, 298, 180, 48, 'ARCHIVE', 'new failures only')}
-${box(258, 298, 120, 48, 'MUTATE')}
-${box(258, 98, 120, 48, 'NEXT ROUND', 'within budget')}
-${box(30, 398, 180, 48, 'HUMAN REVIEW', 'approve or reject')}
-${box(232, 398, 146, 48, 'REPORT', '+ regression set')}${kitLit.rects}`);
 
 // Cover, 1600 x 1000, same three-panel layout as the first post.
 const panel = (i, inner, t) => `<svg x="${108 + i * 480}" y="288" width="424" height="424" viewBox="0 0 424 424"><rect x="1" y="1" width="422" height="422" rx="18" fill="url(#sky)" stroke="#2a303b" stroke-width="2"/>${inner}</svg><text x="${320 + i * 480}" y="780" text-anchor="middle" fill="#9aa3b2" font-size="28" letter-spacing="4">${t}</text>`;
