@@ -39,7 +39,20 @@ export function angleToFront(current: number, index: number, n: number): number 
 }
 
 /**
- * Genie: shape of a list entry at viewport position `t` (0 = its centre at the bottom edge, 1 = at the top edge).
+ * Genie: where a card is on its way through the viewport, as the `t` for genieShape. Works from the card's edges, not its
+ * centre, so a card taller than the screen still opens: fully open once 60% of it (or of the screen) has come in,
+ * and closing only when less than 40% is left at the top.
+ */
+export function genieProgress(top: number, height: number, vh: number) {
+  const span = Math.min(height, vh);
+  const enter = clamp((vh - top) / (0.6 * span));
+  const exit = clamp((top + height) / (0.4 * span));
+  if (enter < 1) return 0.32 * enter;
+  return exit < 1 ? 1 - 0.18 * exit : 0.5;
+}
+
+/**
+ * Genie: shape of a card at progress `t` from genieProgress (0 = about to enter at the bottom, 1 = gone at the top).
  * Entering from below, the bottom edge is pinched to a point and opens up, like a window poured out of the dock.
  * Leaving at the top, the top edge pinches closed. `top`/`bottom` are edge widths (0–1), `sy` vertical scale.
  */

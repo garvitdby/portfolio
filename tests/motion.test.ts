@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { angleToFront, flyActive, frontIndex, genieShape, runwayFocus, runwayState } from '../src/lib/motion';
+import { angleToFront, flyActive, frontIndex, genieProgress, genieShape, runwayFocus, runwayState } from '../src/lib/motion';
 
 describe('runway fly-through', () => {
   it('starts just before the first card and ends just past the last', () => {
@@ -48,5 +48,11 @@ describe('genie', () => {
     expect(s.top).toBeCloseTo(0.06);
     expect(s.bottom).toBeGreaterThan(s.top);
     expect(s.opacity).toBe(0);
+  });
+  it.each([[560, 900], [560, 390], [300, 900]])('opens and closes a %i px card on a %i px screen', (h, vh) => {
+    expect(genieProgress(vh, h, vh)).toBe(0);
+    expect(genieProgress(-h, h, vh)).toBe(1);
+    expect(genieProgress((vh - h) / 2, h, vh)).toBe(0.5);
+    expect(genieProgress(vh - 0.6 * Math.min(h, vh), h, vh)).toBe(0.5);
   });
 });
