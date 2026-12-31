@@ -284,7 +284,7 @@ const allProjects: Project[] = [
     slug: 'guardrail-eval-kit',
     name: 'Guardrail & Eval Kit',
     tagline: 'Attacks a RAG assistant in English, Hindi and Hinglish and reports what leaked, with and without a guard.',
-    status: 'In development',
+    status: 'Code only',
     featured: false,
     category: 'Applied AI',
     year: '2026',
@@ -296,7 +296,7 @@ const allProjects: Project[] = [
       'Tests each guard change on hidden attacks written and committed before the change and sent once. The rule that blocks quoted instructions stopped a hidden attack the older guard had let through.',
       'Built a loop in which the model rewrote its own attacks, compared it with random rewrites over five rounds with a pass mark fixed beforehand, and removed it when it did not win.',
     ],
-    links: {},
+    links: { repo: 'https://github.com/garvitdby/guardrail-eval-kit' },
     architecture: {
       pipeline: [
         'Attack set: 3 types × 3 languages, plus hidden attacks for guard changes',
