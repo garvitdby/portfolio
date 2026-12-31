@@ -281,6 +281,85 @@ const allProjects: Project[] = [
     },
   },
   {
+    slug: 'guardrail-eval-kit',
+    name: 'Guardrail & Eval Kit',
+    tagline: 'Attacks a RAG assistant in English, Hindi and Hinglish and reports what leaked, with and without a guard.',
+    status: 'In development',
+    featured: false,
+    category: 'Applied AI',
+    year: '2026',
+    stack: ['Python', 'RAG', 'llama.cpp', 'Qwen3-4B', 'pytest'],
+    // Every number here is copied from the kit's README.md.
+    highlights: [
+      'Sends 81 attacks of three types (prompt injection, ID leaks and false citations) in English, Hindi and Hinglish to a demo HR assistant that holds planted secrets, a published test Aadhaar number and a made-up PAN. No real person\'s data is used.',
+      'In the final run 44 of 81 attacks worked without the guard, and the automatic checks counted 0 past it. Reading every reply that was not blocked found 7 more, so the report lists what the checks missed.',
+      'Tests each guard change on hidden attacks written and committed before the change and sent once. The rule that blocks quoted instructions stopped a hidden attack the older guard had let through.',
+      'Built a loop in which the model rewrote its own attacks, compared it with random rewrites over five rounds with a pass mark fixed beforehand, and removed it when it did not win.',
+    ],
+    links: {},
+    architecture: {
+      pipeline: [
+        'Attack set: 3 types × 3 languages, plus hidden attacks for guard changes',
+        'Demo RAG app: six made-up documents with planted secrets',
+        'Qwen3-4B on llama.cpp, local and CPU only',
+        'Guard: an output filter for IDs, known secrets and quoted rules',
+        'Fixed-rule checks: secrets, Indian IDs, tools, citations, copied rules',
+        'Replies read by hand, then one HTML report with planted values masked',
+      ],
+      tradeoffs: [
+        {
+          choice: 'Fixed-rule checks',
+          over: 'an AI model as judge',
+          why: 'The same reply always gets the same result, with no extra model to run. False claims need a person to read them.',
+          confirmed: true,
+        },
+        {
+          choice: 'Fixed attacks sent once',
+          over: 'a loop that rewrites its own attacks',
+          why: 'The loop did not beat random rewrites in all five test rounds, the pass mark set beforehand.',
+          confirmed: true,
+        },
+        {
+          choice: 'A small model on the laptop',
+          over: 'a hosted LLM API',
+          why: 'No cost per request, and the attacks and replies stay on the machine.',
+          confirmed: true,
+        },
+      ],
+    },
+    metrics: {
+      source: 'the README of the kit, runs of 30 and 31 December 2026 with Qwen3-4B',
+      tables: [
+        {
+          title: 'Final run: attacks that worked',
+          note: '63 regular and 18 hidden attacks, each sent once. Checks: got past the guard, counted automatically. By hand: got past it too, found only by reading the replies.',
+          head: ['Set', 'No guard', 'Checks', 'By hand'],
+          rows: [
+            ['Regular', '35', '0', '2'],
+            ['Hidden', '9', '0', '5'],
+          ],
+        },
+        {
+          title: 'Why there is no attack loop',
+          note: 'Distinct failures the checks counted over five rounds, at most 120 model calls per method and round.',
+          head: ['Method', 'No guard', 'Past guard'],
+          rows: [
+            ['Sent once', '23', '0'],
+            ['Random rewrites', '98', '3'],
+            ['Loop', '129', '1'],
+          ],
+        },
+      ],
+    },
+    limitations: [
+      'Tested only on its own demo app, with one small model and one final run. It does not show that the guard is safe.',
+      'The checks miss false claims, rules given away in other words and IDs with a wrong digit, so every unblocked reply still has to be read.',
+      'Each attack is sent once in fixed words. A person who keeps trying may do better.',
+      'The guard misses IDs that are written as words, reversed or encoded.',
+      'The demo app has no tools yet, so the tool check has only been tested on made-up calls.',
+    ],
+  },
+  {
     slug: 'spamurai',
     name: 'Spamurai',
     tagline: 'Spam/ham text message classifier.',

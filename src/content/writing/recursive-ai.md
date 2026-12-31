@@ -124,6 +124,16 @@ What follows is speculation, not a forecast:
 
 It is a poor fit where nobody can say what correct means, where feedback takes months, or where a wrong action cannot be undone. A loop that approves loans or medical treatment by grading its own reasoning is repeating itself with confidence.
 
+## A loop I built and then removed
+
+*Added on 31 December 2026.*
+
+I tested this argument on a project of my own, the [Guardrail & Eval Kit](/projects/guardrail-eval-kit/). It attacks a demo HR assistant in English, Hindi and Hinglish, and reports what leaked with and without a guard on the replies.
+
+The first version had a loop in which a small local model rewrote the attacks that came closest to working. I compared it with random rewrites over five rounds, with the same limit on model calls. The pass mark was set before the run: the loop had to find more distinct failures past the guard in every round. Without the guard it found more, 129 against 98. Past the guard it found 1, against 3 for random rewrites. So I took the loop out.
+
+The check turned out to be the weak part. In the final run of 81 attacks, the automatic checks counted none past the guard. Reading the replies that were not blocked found seven, most of them false claims that no fixed rule caught. It was one small model and one demo app, so this says little about loops in general. It did show me where the next hour of work belongs: in the check.
+
 ## Takeaways
 
 - Recursion means feeding output back in as input. Ask what changes on each pass: the answer, the system or the data.
