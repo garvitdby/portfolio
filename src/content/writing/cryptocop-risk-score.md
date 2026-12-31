@@ -3,7 +3,7 @@ title: 'How I Built CryptoCop: A Crypto Risk Score That Shows Its Evidence'
 date: '2026-12-29'
 summary: 'I created CryptoCop to score crypto wallets from public data. The situation, the task, what I built, and what the tests showed.'
 thumbnail: './cryptocop-risk-score.png'
-thumbnailAlt: 'A wallet linked to a mixer and to a fast-forwarding pattern, next to a score of 59 made of two findings, 45 and 25.'
+thumbnailAlt: 'A wallet linked to a mixer and to a fast-forwarding pattern, next to a score of 50 made of two findings, 45 and 10.'
 ---
 
 I created [CryptoCop](https://cryptocop.garvitdubey.me), a free tool that checks a crypto wallet and explains every point of its risk score. This is the story in four parts: the situation, the task, the action and the result.
@@ -62,7 +62,7 @@ Each type of finding has a fixed weight.
 | Direct transfers with a scam or hack address | 55 |
 | Direct transfers with a mixer | 45 |
 | Sanctioned address two hops away | 35 |
-| Most incoming funds forwarded within 24 hours | 25 |
+| Most incoming funds forwarded within 24 hours | 10 |
 
 Weights are combined rather than added. Each finding removes a share of the remaining distance to 100:
 
@@ -70,11 +70,11 @@ Weights are combined rather than added. Each finding removes a share of the rema
 score = 100 × (1 − (1 − w1) × (1 − w2) × ...)
 ```
 
-Take a wallet that used a mixer (0.45) and quickly forwards its funds (0.25). The score is 100 × (1 − 0.55 × 0.75), which rounds to 59. Each type of finding counts once, at its strongest, so fifty transfers with the same mixer do not push a wallet to 100.
+Take a wallet that used a mixer (0.45) and quickly forwards its funds (0.10). The formula gives 100 × (1 − 0.55 × 0.90) = 50.5, and CryptoCop shows 50. Each type of finding counts once, at its strongest, so fifty transfers with the same mixer do not push a wallet to 100.
 
 Behaviour needs extra care. An exchange receives from many people and pays out quickly, which can look like laundering. For known services, these patterns are reported but not scored. If an unlabelled wallet scores on behaviour alone, the report says so.
 
-These weights are judgement calls, written with an AI coding assistant. They were not learned from data, and the score is not the probability of a crime.
+These weights are judgement calls, written with an AI coding assistant. They were not learned from data, and the score is not the probability of a crime. I later lowered one of them after a test, described in the result.
 
 ### Testing a neural network before trusting one
 
@@ -103,7 +103,7 @@ The check has a limit. It catches a made-up number, but not a misleading sentenc
 
 The engine began in Python. To avoid paying for a server, I ported it to JavaScript so it runs in the visitor's browser. A small Cloudflare Worker hides the API keys, limits requests and caches responses for a short time.
 
-Two versions of the same logic can drift apart. A shared set of 47 test cases runs through both, and the results have to match.
+Two versions of the same logic can drift apart. A shared set of 51 test cases runs through both, and the results have to match.
 
 ## Result
 
@@ -111,18 +111,24 @@ CryptoCop is [live](https://cryptocop.garvitdubey.me). It scans 11 chains, gives
 
 To see how well the rules work, I ran a small test on Ethereum with each wallet's own label hidden.
 
-| Wallets | Scored High (50+) | Scored Medium or above (20+) |
+The first run showed a problem. Fast forwarding had a weight of 25, enough for a Medium score by itself, and 21 of 40 random wallets scored Medium or above. The rule matched 19 of those 40, and only 43 of 113 sanctioned, hack and scam wallets. Many ordinary wallets forward funds quickly too.
+
+I lowered the weight to 10. Because I picked that number on the first sample, I checked it on a second one with no wallets in common. These are the results with the new weight:
+
+| Wallets | High (50+) | Medium or above (20+) |
 |---|---|---|
-| 113 sanctioned, hack and scam wallets | 42 | 74 |
-| 40 random wallets | 1 | 21 |
+| First sample, 113 sanctioned, hack and scam | 42 | 50 |
+| First sample, 40 random | 1 | 4 |
+| Second sample, 110 sanctioned, hack and scam | 49 | 52 |
+| Second sample, 39 random | 0 | 4 |
 
-A High score deserves attention. A Medium score based on behaviour alone says little, because many ordinary wallets also forward funds quickly.
+In the second sample, the old weight would have put 24 of the 39 random wallets at Medium or above. The change has a cost. Some risky wallets dropped from Medium to Low: 24 in the first sample and 17 in the second. The number of High scores stayed the same.
 
-The score also leans on its labels. When I hid every other label of the same entity too, only 14 of the 113 still scored High. The test covered one chain and up to 1,000 records per source, without the bridge and deposit checks, and the random wallets were unlabelled rather than proven clean.
+The score also leans on its labels. When I hid every other label of the same entity too, only 14 of the 113 and 15 of the 110 still scored High. The test covered one chain and up to 1,000 records per source, without the bridge and deposit checks, and the random wallets were unlabelled rather than proven clean.
 
 ### What it cannot tell you
 
-- **A low score is not a clean bill of health.** It means nothing was found in the history that was scanned, using the labels available.
+- **A low score is not a clean bill of health.** It means little or nothing was found in the history that was scanned, using the labels available.
 - **Some trails end.** Monero hides the sender, receiver and amount, so CryptoCop checks only the address itself.
 - **History can be partial.** Free data sources have limits, and the report says when they apply.
 - **An address is not a person.** Linking the two usually takes an exchange's records and a legal request.
