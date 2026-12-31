@@ -24,12 +24,13 @@ export async function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { posts, post } = Astro.props;
 const Content = post ? (await render(post)).Content : null;
+const image = post ? (await getImage({ src: post.data.thumbnail, width: 1200, format: 'png' })).src : '';
 const ld = post
-  ? ldJson(postLd({ slug: post.id, title: post.data.title, summary: post.data.summary, date: post.data.date, image: (await getImage({ src: post.data.thumbnail, width: 1200, format: 'png' })).src }))
+  ? ldJson(postLd({ slug: post.id, title: post.data.title, summary: post.data.summary, date: post.data.date, image }))
   : null;
 ---
 {post && Content ? (
-  <Base title={`${post.data.title} · ${profile.name}`} description={post.data.summary}>
+  <Base title={`${post.data.title} · ${profile.name}`} description={post.data.summary} post={{ image, imageAlt: post.data.thumbnailAlt, date: post.data.date }}>
     <script slot="head" type="application/ld+json" set:html={ld} />
     <article class="section post">
       <div class="container narrow">

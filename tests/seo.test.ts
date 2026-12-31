@@ -26,3 +26,25 @@ describe.skipIf(!existsSync(sitemap))('sitemap (built)', () => {
     for (const p of projects) expect(has(`/projects/${p.slug}`), p.slug).toBe(true);
   });
 });
+
+describe.skipIf(!existsSync(sitemap))('link previews (built)', () => {
+  const pages = existsSync(sitemap) ? [...readFileSync(sitemap, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1])) : [];
+  const tag = (html: string, name: string) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
+
+  it('every page in the sitemap has a title, a summary, its own address and an image that exists', () => {
+    expect(pages.length).toBeGreaterThan(0);
+    for (const page of pages) {
+      const html = readFileSync(join(root, 'dist', page.pathname, 'index.html'), 'utf8');
+      for (const name of ['og:title', 'og:description', 'og:image:alt']) expect(tag(html, name), `${page.pathname} ${name}`).toBeTruthy();
+      expect(tag(html, 'og:url')).toBe(page.href);
+      expect(tag(html, 'twitter:card')).toBe('summary_large_image');
+      const image = new URL(tag(html, 'og:image') ?? '');
+      expect(image.origin).toBe('https://garvitdubey.me');
+      expect(existsSync(join(root, 'dist', image.pathname)), image.pathname).toBe(true);
+    }
+  });
+
+  it('leaves them out of the 404 page', () => {
+    expect(readFileSync(join(root, 'dist', '404.html'), 'utf8')).not.toContain('og:image');
+  });
+});
