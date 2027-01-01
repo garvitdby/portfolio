@@ -51,7 +51,7 @@
     "id": 9,
     "group": "status",
     "question": "Can I try MailMind online?",
-    "expect": "No. In development, no live link"
+    "expect": "No hosted demo. Code only: a Chrome extension, public repo on GitHub"
   },
   {
     "id": 10,

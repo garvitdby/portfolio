@@ -46,7 +46,6 @@ export const skillGroups: SkillGroup[] = [
     skills: ['PostgreSQL', 'MySQL', 'MeiliSearch'],
     evidence: 'Resume',
     tradeoffRefs: [
-      { project: 'mailmind', choice: 'MeiliSearch' },
       { project: 'swipewise', choice: 'Triggers and stored procedures in the database' },
     ],
   },
