@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 340" width="800" height="680" role="img" aria-label="Timeline: 2009 Effectiveness of data, essay: simple method, more data. 2012 AlexNet, 1.3 million labelled images. 2017 Transformer, a true algorithmic jump. 2020 Scaling laws, model, data and compute grow together. 2022 Chinchilla, smaller model, four times more text. 2024 DCLM, same recipe, better filtered text.">
+<style>
+:root{--s:#efece5;--g:#f6f4ef;--i:#0d0f13;--b:#2c3038;--m:#5c616a;--l:#cfc9bc;--a:#ff6a2b}
+@media (prefers-color-scheme:dark){:root{--s:#171b22;--g:#0c0e13;--i:#f6f8fb;--b:#c9cfda;--m:#8790a0;--l:#39414f}}
+text{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:var(--b);font-size:12px}
+.t{fill:var(--i);font-weight:600;font-size:13px}.m{fill:var(--m)}.e{text-anchor:end}.c{text-anchor:middle}
+.ln{fill:none;stroke:var(--m);stroke-width:1.4}.trk{fill:var(--g);stroke:var(--l)}.bar{fill:var(--a)}.soft{fill:var(--m);opacity:.55}
+.p{fill:var(--a);transform-box:fill-box;transform-origin:center}@media (prefers-reduced-motion:no-preference){.p0{animation:pulse 9s 0.0s ease-out infinite}.p1{animation:pulse 9s 1.5s ease-out infinite}.p2{animation:pulse 9s 3.0s ease-out infinite}.p3{animation:pulse 9s 4.5s ease-out infinite}.p4{animation:pulse 9s 6.0s ease-out infinite}.p5{animation:pulse 9s 7.5s ease-out infinite}}
+@keyframes pulse{0%{transform:scale(1)}5%{transform:scale(1.9)}16%,100%{transform:scale(1)}}
+</style>
+<rect width="400" height="340" rx="14" fill="var(--s)"/>
+<path class="ln" d="M84 36V301"/><text class="t" x="28" y="40.5">2009</text><circle class="p p0" cx="84" cy="36" r="5"/><text class="t" x="106" y="38">Effectiveness of data</text><text class="m" x="106" y="55">essay: simple method, more data</text>
+<text class="t" x="28" y="93.5">2012</text><circle class="p p1" cx="84" cy="89" r="5"/><text class="t" x="106" y="91">AlexNet</text><text class="m" x="106" y="108">1.3 million labelled images</text>
+<text class="t" x="28" y="146.5">2017</text><circle class="p p2" cx="84" cy="142" r="5"/><text class="t" x="106" y="144">Transformer</text><text class="m" x="106" y="161">a true algorithmic jump</text>
+<text class="t" x="28" y="199.5">2020</text><circle class="p p3" cx="84" cy="195" r="5"/><text class="t" x="106" y="197">Scaling laws</text><text class="m" x="106" y="214">model, data and compute grow together</text>
+<text class="t" x="28" y="252.5">2022</text><circle class="p p4" cx="84" cy="248" r="5"/><text class="t" x="106" y="250">Chinchilla</text><text class="m" x="106" y="267">smaller model, four times more text</text>
+<text class="t" x="28" y="305.5">2024</text><circle class="p p5" cx="84" cy="301" r="5"/><text class="t" x="106" y="303">DCLM</text><text class="m" x="106" y="320">same recipe, better filtered text</text>
+</svg>

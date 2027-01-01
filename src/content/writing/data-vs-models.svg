@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 212" width="800" height="424" role="img" aria-label="Bar chart of training efficiency gained from 2019 to 2025: better data 12.0 times, better model recipes 3.7 times.">
+<style>
+:root{--s:#efece5;--g:#f6f4ef;--i:#0d0f13;--b:#2c3038;--m:#5c616a;--l:#cfc9bc;--a:#ff6a2b}
+@media (prefers-color-scheme:dark){:root{--s:#171b22;--g:#0c0e13;--i:#f6f8fb;--b:#c9cfda;--m:#8790a0;--l:#39414f}}
+text{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:var(--b);font-size:12px}
+.t{fill:var(--i);font-weight:600;font-size:13px}.m{fill:var(--m)}.e{text-anchor:end}.c{text-anchor:middle}
+.ln{fill:none;stroke:var(--m);stroke-width:1.4}.trk{fill:var(--g);stroke:var(--l)}.bar{fill:var(--a)}.soft{fill:var(--m);opacity:.55}
+.g{transform-origin:20px 0}@media (prefers-reduced-motion:no-preference){.g0{animation:g0 14s cubic-bezier(.22,1,.36,1) infinite}.g1{animation:g1 14s cubic-bezier(.22,1,.36,1) infinite}}
+@keyframes g0{0%,0%{transform:scaleX(0)}6%,100%{transform:scaleX(1)}}@keyframes g1{0%,3%{transform:scaleX(0)}9%,100%{transform:scaleX(1)}}
+</style>
+<rect width="400" height="212" rx="14" fill="var(--s)"/>
+<text class="t" x="20" y="32">Training efficiency gained, 2019 to 2025</text><text x="20" y="66">Better data</text><text class="t e" x="380" y="66">12.0x</text><rect class="trk" x="20" y="75" width="360" height="18" rx="4"/><rect class="bar g g0" x="20" y="75" width="360.0" height="18" rx="4"/>
+<text x="20" y="124">Better model recipes</text><text class="t e" x="380" y="124">3.7x</text><rect class="trk" x="20" y="133" width="360" height="18" rx="4"/><rect class="soft g g1" x="20" y="133" width="111.0" height="18" rx="4"/><text class="m" x="20" y="190">Patel and Han, 2026. Small models only.</text>
+</svg>

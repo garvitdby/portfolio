@@ -6,6 +6,7 @@ import { readingTime } from '../lib/reading-time';
 import { cardVar, tintAt } from '../lib/tint';
 import { profile } from '../data/profile';
 import avatar from '../assets/about-avatar.png';
+import DataLeverScene from './scenes/DataLeverScene.astro';
 import RecursiveAiScene from './scenes/RecursiveAiScene.astro';
 import RiskScoreScene from './scenes/RiskScoreScene.astro';
 import SuperResolutionScene from './scenes/SuperResolutionScene.astro';
@@ -17,6 +18,7 @@ const { posts } = Astro.props;
 // Animated card art per post, like the project cards. A post without one shows its thumbnail.
 const scenes: Record<string, any> = {
   'cryptocop-risk-score': RiskScoreScene,
+  'data-after-algorithms': DataLeverScene,
   'image-super-resolution': SuperResolutionScene,
   'recursive-ai': RecursiveAiScene,
 };

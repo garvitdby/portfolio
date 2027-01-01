@@ -1,0 +1,41 @@
+---
+// Mixed examples drift to a checker. Wrong ones (hollow) drop out, right ones (filled) move on and fill a tidy grid.
+const DUR = 8;
+const items = [1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1].map((ok, i) => ({ ok, y: [62, 104, 146, 83, 125][i % 5], at: i * 0.42 }));
+let slot = 0;
+const dots = items.map((d) => {
+  if (!d.ok) return { ...d, x: 0, ty: 0 };
+  const n = slot++;
+  return { ...d, x: 274 + (n % 3) * 32, ty: 68 + Math.floor(n / 3) * 36 };
+});
+---
+<svg class="scene-svg" viewBox="0 0 400 250" role="img" aria-label="Animation: a mixed stream of right and wrong examples reaches a checker. The wrong ones drop out and the right ones fill an even grid.">
+  <rect class="panel" x="20" y="20" width="140" height="176" rx="10" />
+  <rect class="panel" x="240" y="20" width="140" height="176" rx="10" />
+  <text class="lbl" x="34" y="40">COLLECTED</text>
+  <text class="lbl" x="254" y="40">KEPT</text>
+  <path class="gate" d="M200 28V188" />
+  {dots.map((d) => (
+    <g class={d.ok ? 'dot ok' : 'dot no'} style={`--dx:${d.x - 50}px;--dy:${d.ok ? d.ty - d.y : 0}px;--at:${d.at}s;--d:${DUR}s`}>
+      <circle cx="50" cy={d.y} r="8" />
+    </g>
+  ))}
+  <text class="lbl c" x="90" y="222">MORE</text>
+  <text class="lbl c hot" x="200" y="222">CHECK</text>
+  <text class="lbl c" x="310" y="222">BETTER</text>
+</svg>
+
+<style>
+  .panel { fill: var(--ground); stroke: var(--line); }
+  .lbl { font: 600 10px var(--font-mono); fill: var(--muted); letter-spacing: 0.08em; }
+  .c { text-anchor: middle; }
+  .hot { fill: var(--ink); }
+  .gate { stroke: var(--accent-fill); stroke-width: 2.5; stroke-dasharray: 8 7; stroke-linecap: round; }
+  .ok circle { fill: var(--accent-fill); }
+  .no circle { fill: none; stroke: var(--muted); stroke-width: 2; }
+  /* At rest the kept examples sit in the grid and the wrong ones stay behind. */
+  .ok { transform: translate(var(--dx), var(--dy)); animation: pass var(--d) var(--at) var(--ease-out) infinite backwards; }
+  .no { animation: drop var(--d) var(--at) linear infinite backwards; }
+  @keyframes pass { 0% { opacity: 0; transform: translate(-14px, 0); } 5% { opacity: 1; transform: translate(0, 0); } 18% { transform: translate(150px, 0); animation-timing-function: var(--ease-out); } 32%, 84% { opacity: 1; transform: translate(var(--dx), var(--dy)); } 90%, 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+  @keyframes drop { 0% { opacity: 0; transform: translate(-14px, 0); } 5% { opacity: 1; transform: translate(0, 0); } 18% { opacity: 1; transform: translate(138px, 0); } 28%, 100% { opacity: 0; transform: translate(128px, 46px); } }
+</style>

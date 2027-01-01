@@ -53,4 +53,13 @@ describe('posts', () => {
       for (const text of files) expect(text).toContain(shown);
     }
   });
+  it('data-after-algorithms quotes the numbers its own formula gives', () => {
+    const right = (f: number) => (0.8 * 0.95) / (0.8 * 0.95 + 0.2 * f);
+    const files = ['data-after-algorithms.md', 'data-checker.svg'].map((f) => readFileSync(join(dir, f), 'utf8'));
+    for (const [f, shown] of [[0.5, '88.4%'], [0.1, '97.4%']] as const) {
+      expect(`${(right(f) * 100).toFixed(1)}%`).toBe(shown);
+      for (const text of files) expect(text).toContain(shown);
+    }
+    expect(Math.round(1e6 * (0.8 * 0.95 + 0.2 * 0.1))).toBe(780_000);
+  });
 });
