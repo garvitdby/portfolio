@@ -4,7 +4,7 @@
 @media (prefers-color-scheme:dark){:root{--s:#171b22;--g:#0c0e13;--i:#f6f8fb;--b:#c9cfda;--m:#8790a0;--l:#39414f}}
 text{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:var(--b);font-size:12px}
 .t{fill:var(--i);font-weight:600;font-size:13px}.m{fill:var(--m)}.e{text-anchor:end}.c{text-anchor:middle}
-.ln{fill:none;stroke:var(--m);stroke-width:1.4}.trk{fill:var(--g);stroke:var(--l)}.bar{fill:var(--a)}.soft{fill:var(--m);opacity:.55}
+.ln{fill:none;stroke:var(--m);stroke-width:1.4}.trk{fill:var(--g);stroke:var(--l)}.mk{fill:var(--m)}.bar{fill:var(--a)}.soft{fill:var(--m);opacity:.55}
 .p{fill:var(--a);transform-box:fill-box;transform-origin:center}@media (prefers-reduced-motion:no-preference){.p0{animation:pulse 9s 0.0s ease-out infinite}.p1{animation:pulse 9s 1.5s ease-out infinite}.p2{animation:pulse 9s 3.0s ease-out infinite}.p3{animation:pulse 9s 4.5s ease-out infinite}.p4{animation:pulse 9s 6.0s ease-out infinite}.p5{animation:pulse 9s 7.5s ease-out infinite}}
 @keyframes pulse{0%{transform:scale(1)}5%{transform:scale(1.9)}16%,100%{transform:scale(1)}}
 </style>

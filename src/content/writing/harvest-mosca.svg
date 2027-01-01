@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" width="800" height="564" role="img" aria-label="Years needed, secret time plus 3 years to migrate, against a machine assumed in 8 years. Card number 7 years, Trade secret 13 years, Health record 53 years.">
+<style>
+:root{--s:#efece5;--g:#f6f4ef;--i:#0d0f13;--b:#2c3038;--m:#5c616a;--l:#cfc9bc;--a:#ff6a2b}
+@media (prefers-color-scheme:dark){:root{--s:#171b22;--g:#0c0e13;--i:#f6f8fb;--b:#c9cfda;--m:#8790a0;--l:#39414f}}
+text{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:var(--b);font-size:12px}
+.t{fill:var(--i);font-weight:600;font-size:13px}.m{fill:var(--m)}.e{text-anchor:end}.c{text-anchor:middle}
+.ln{fill:none;stroke:var(--m);stroke-width:1.4}.trk{fill:var(--g);stroke:var(--l)}.mk{fill:var(--m)}.bar{fill:var(--a)}.soft{fill:var(--m);opacity:.55}
+.g{transform-origin:20px 0}@media (prefers-reduced-motion:no-preference){.g0{animation:g0 14s cubic-bezier(.22,1,.36,1) infinite}.g1{animation:g1 14s cubic-bezier(.22,1,.36,1) infinite}.g2{animation:g2 14s cubic-bezier(.22,1,.36,1) infinite}}
+@keyframes g0{0%,0%{transform:scaleX(0)}6%,100%{transform:scaleX(1)}}@keyframes g1{0%,3%{transform:scaleX(0)}9%,100%{transform:scaleX(1)}}@keyframes g2{0%,6%{transform:scaleX(0)}12%,100%{transform:scaleX(1)}}
+.lim{stroke:var(--i);stroke-width:2;stroke-dasharray:4 4}
+</style>
+<rect width="400" height="282" rx="14" fill="var(--s)"/>
+<text class="t" x="20" y="32">Years it needs to be safe</text><text x="20" y="66">Card number</text><text class="t e" x="380" y="66">7 years</text><rect class="trk" x="20" y="75" width="360" height="18" rx="4"/><rect class="soft g g0" x="20" y="75" width="45.8" height="18" rx="4"/>
+<text x="20" y="124">Trade secret</text><text class="t e" x="380" y="124">13 years</text><rect class="trk" x="20" y="133" width="360" height="18" rx="4"/><rect class="bar g g1" x="20" y="133" width="85.1" height="18" rx="4"/>
+<text x="20" y="182">Health record</text><text class="t e" x="380" y="182">53 years</text><rect class="trk" x="20" y="191" width="360" height="18" rx="4"/><rect class="bar g g2" x="20" y="191" width="346.9" height="18" rx="4"/><path class="lim" d="M72.4 72V96M72.4 130V154M72.4 188V224"/><text class="t" x="72.4" y="240">Machine, assumed in 8 years</text><text class="m" x="20" y="264">Orange runs past the line, so it is exposed.</text>
+</svg>

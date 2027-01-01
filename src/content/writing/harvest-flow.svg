@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="800" height="600" role="img" aria-label="Diagram. An encrypted message goes from you to your bank. A copy drops into storage, waits for years, and is opened when a quantum computer arrives.">
+<style>
+:root{--s:#efece5;--g:#f6f4ef;--i:#0d0f13;--b:#2c3038;--m:#5c616a;--l:#cfc9bc;--a:#ff6a2b}
+@media (prefers-color-scheme:dark){:root{--s:#171b22;--g:#0c0e13;--i:#f6f8fb;--b:#c9cfda;--m:#8790a0;--l:#39414f}}
+text{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:var(--b);font-size:12px}
+.t{fill:var(--i);font-weight:600;font-size:13px}.m{fill:var(--m)}.e{text-anchor:end}.c{text-anchor:middle}
+.ln{fill:none;stroke:var(--m);stroke-width:1.4}.trk{fill:var(--g);stroke:var(--l)}.mk{fill:var(--m)}.bar{fill:var(--a)}.soft{fill:var(--m);opacity:.55}
+.k{fill:var(--a)}.dash{fill:none;stroke:var(--m);stroke-width:1.4;stroke-dasharray:5 5}
+@media (prefers-reduced-motion:no-preference){.k1{animation:send 9s linear infinite}.k2{animation:copy 9s linear infinite}.k3{animation:open 9s linear infinite}}
+@keyframes send{0%{transform:translate(-170px,0)}22%,100%{transform:translate(0,0)}}
+@keyframes copy{0%,11%{transform:translate(0,-96px);opacity:0}12%{transform:translate(0,-96px);opacity:1}26%,100%{transform:translate(0,0);opacity:1}}
+@keyframes open{0%,62%{transform:translate(-160px,0);opacity:0}63%{transform:translate(-160px,0);opacity:1}78%,100%{transform:translate(0,0);opacity:1}}
+</style>
+<rect width="400" height="300" rx="14" fill="var(--s)"/>
+<text class="t" x="20" y="32">Today</text><rect class="trk" x="20" y="52" width="92" height="48" rx="8"/><text class="t c" x="66" y="81">You</text><rect class="trk" x="288" y="52" width="92" height="48" rx="8"/><text class="t c" x="334" y="81">Your bank</text><path class="ln" d="M112 76H288"/><rect class="k k1" x="270" y="69" width="14" height="14" rx="3"/>
+<path class="dash" d="M116 76V164"/><rect class="trk" x="56" y="164" width="120" height="48" rx="8"/><text class="t c" x="116" y="185">Stored copy</text><text class="m c" x="116" y="201">waits for years</text><rect class="k k2" x="109" y="157" width="14" height="14" rx="3"/>
+<path class="dash" d="M176 188H250"/><rect class="trk" x="250" y="164" width="130" height="48" rx="8"/><text class="t c" x="315" y="185">Opened</text><text class="m c" x="315" y="201">quantum computer</text><rect class="k k3" x="276" y="157" width="14" height="14" rx="3"/>
+<text class="t" x="20" y="250">Later</text><text class="m" x="20" y="272">The copy keeps its old lock. Changing it now</text><text class="m" x="20" y="288">does not protect what was already taken.</text>
+</svg>

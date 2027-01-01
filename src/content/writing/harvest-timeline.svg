@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" width="800" height="580" role="img" aria-label="Target years. India, critical: 2027, 2028, 2029. India, others: 2028, 2030, 2033. European Union: 2026, 2030. United States: 2030, 2031, 2035. United Kingdom: 2028, 2031, 2035.">
+<style>
+:root{--s:#efece5;--g:#f6f4ef;--i:#0d0f13;--b:#2c3038;--m:#5c616a;--l:#cfc9bc;--a:#ff6a2b}
+@media (prefers-color-scheme:dark){:root{--s:#171b22;--g:#0c0e13;--i:#f6f8fb;--b:#c9cfda;--m:#8790a0;--l:#39414f}}
+text{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:var(--b);font-size:12px}
+.t{fill:var(--i);font-weight:600;font-size:13px}.m{fill:var(--m)}.e{text-anchor:end}.c{text-anchor:middle}
+.ln{fill:none;stroke:var(--m);stroke-width:1.4}.trk{fill:var(--g);stroke:var(--l)}.mk{fill:var(--m)}.bar{fill:var(--a)}.soft{fill:var(--m);opacity:.55}
+.d{transform-box:fill-box;transform-origin:center}@media (prefers-reduced-motion:no-preference){.d0{animation:pop 12s 0.0s ease-out infinite}.d1{animation:pop 12s 0.7s ease-out infinite}.d2{animation:pop 12s 1.4s ease-out infinite}}
+@keyframes pop{0%{transform:scale(1)}4%{transform:scale(1.7)}10%,100%{transform:scale(1)}}
+</style>
+<rect width="400" height="290" rx="14" fill="var(--s)"/>
+<text class="t" x="20" y="32">Target years</text><text class="m c" x="128" y="58">2026</text><path class="ln" opacity=".25" d="M128 66V256"/><text class="m c" x="208" y="58">2029</text><path class="ln" opacity=".25" d="M208 66V256"/><text class="m c" x="288" y="58">2032</text><path class="ln" opacity=".25" d="M288 66V256"/><text class="m c" x="368" y="58">2035</text><path class="ln" opacity=".25" d="M368 66V256"/><text class="t" style="font-size:11px" x="20" y="88">India, critical</text><path class="ln" d="M154.66666666666666 84H208"/><circle class="bar d d0" cx="154.7" cy="84" r="5.5"/><circle class="bar d d1" cx="181.3" cy="84" r="5.5"/><circle class="bar d d2" cx="208.0" cy="84" r="5.5"/>
+<text class="t" style="font-size:11px" x="20" y="128">India, others</text><path class="ln" d="M181.33333333333331 124H314.66666666666663"/><circle class="bar d d0" cx="181.3" cy="124" r="5.5"/><circle class="bar d d1" cx="234.7" cy="124" r="5.5"/><circle class="bar d d2" cx="314.7" cy="124" r="5.5"/>
+<text style="font-size:11px" x="20" y="168">European Union</text><path class="ln" d="M128 164H234.66666666666666"/><circle class="mk d d0" cx="128.0" cy="164" r="5.5"/><circle class="mk d d1" cx="234.7" cy="164" r="5.5"/>
+<text style="font-size:11px" x="20" y="208">United States</text><path class="ln" d="M234.66666666666666 204H368"/><circle class="mk d d0" cx="234.7" cy="204" r="5.5"/><circle class="mk d d1" cx="261.3" cy="204" r="5.5"/><circle class="mk d d2" cx="368.0" cy="204" r="5.5"/>
+<text style="font-size:11px" x="20" y="248">United Kingdom</text><path class="ln" d="M181.33333333333331 244H368"/><circle class="mk d d0" cx="181.3" cy="244" r="5.5"/><circle class="mk d d1" cx="261.3" cy="244" r="5.5"/><circle class="mk d d2" cx="368.0" cy="244" r="5.5"/><text class="m" x="20" y="276">Last dot is the final target shown.</text>
+</svg>

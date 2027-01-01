@@ -62,4 +62,13 @@ describe('posts', () => {
     }
     expect(Math.round(1e6 * (0.8 * 0.95 + 0.2 * 0.1))).toBe(780_000);
   });
+  it("harvest-now-decrypt-later follows Mosca's rule in its table", () => {
+    const text = readFileSync(join(dir, 'harvest-now-decrypt-later.md'), 'utf8');
+    const machine = 8, migrate = 3;
+    for (const [name, secret] of [['Card number', 4], ['Trade secret', 10], ['Health record', 50]] as const) {
+      const need = secret + migrate;
+      const result = need > machine ? `Exposed for ${need - machine} years` : `Safe, with ${machine - need} year to spare`;
+      expect(text).toContain(`| ${name} | ${secret} years | ${need} years | ${result} |`);
+    }
+  });
 });

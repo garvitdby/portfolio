@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" width="800" height="624" role="img" aria-label="Market forecasts: India, 2030 USD 20.1 million, World, 2030 USD 2.84 billion, World, 2031 USD 3.80 billion, World, 2032 USD 6.16 billion. Different firms and definitions.">
+<style>
+:root{--s:#efece5;--g:#f6f4ef;--i:#0d0f13;--b:#2c3038;--m:#5c616a;--l:#cfc9bc;--a:#ff6a2b}
+@media (prefers-color-scheme:dark){:root{--s:#171b22;--g:#0c0e13;--i:#f6f8fb;--b:#c9cfda;--m:#8790a0;--l:#39414f}}
+text{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:var(--b);font-size:12px}
+.t{fill:var(--i);font-weight:600;font-size:13px}.m{fill:var(--m)}.e{text-anchor:end}.c{text-anchor:middle}
+.ln{fill:none;stroke:var(--m);stroke-width:1.4}.trk{fill:var(--g);stroke:var(--l)}.mk{fill:var(--m)}.bar{fill:var(--a)}.soft{fill:var(--m);opacity:.55}
+.g{transform-origin:20px 0}@media (prefers-reduced-motion:no-preference){.g0{animation:g0 14s cubic-bezier(.22,1,.36,1) infinite}.g1{animation:g1 14s cubic-bezier(.22,1,.36,1) infinite}.g2{animation:g2 14s cubic-bezier(.22,1,.36,1) infinite}.g3{animation:g3 14s cubic-bezier(.22,1,.36,1) infinite}}
+@keyframes g0{0%,0%{transform:scaleX(0)}6%,100%{transform:scaleX(1)}}@keyframes g1{0%,3%{transform:scaleX(0)}9%,100%{transform:scaleX(1)}}@keyframes g2{0%,6%{transform:scaleX(0)}12%,100%{transform:scaleX(1)}}@keyframes g3{0%,9%{transform:scaleX(0)}15%,100%{transform:scaleX(1)}}
+</style>
+<rect width="400" height="312" rx="14" fill="var(--s)"/>
+<text class="t" x="20" y="32">Market forecasts that do not agree</text><text x="20" y="66">India, 2030</text><text class="t e" x="380" y="66">USD 20.1 million</text><rect class="trk" x="20" y="75" width="360" height="18" rx="4"/><rect class="bar g g0" x="20" y="75" width="2.0" height="18" rx="1"/>
+<text x="20" y="122">World, 2030</text><text class="t e" x="380" y="122">USD 2.84 billion</text><rect class="trk" x="20" y="131" width="360" height="18" rx="4"/><rect class="soft g g1" x="20" y="131" width="166.0" height="18" rx="4"/>
+<text x="20" y="178">World, 2031</text><text class="t e" x="380" y="178">USD 3.80 billion</text><rect class="trk" x="20" y="187" width="360" height="18" rx="4"/><rect class="soft g g2" x="20" y="187" width="222.1" height="18" rx="4"/>
+<text x="20" y="234">World, 2032</text><text class="t e" x="380" y="234">USD 6.16 billion</text><rect class="trk" x="20" y="243" width="360" height="18" rx="4"/><rect class="soft g g3" x="20" y="243" width="360.0" height="18" rx="4"/><text class="m" x="20" y="292">Different firms, years and definitions.</text>
+</svg>
