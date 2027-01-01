@@ -1,4 +1,5 @@
 import { checkContact } from '../lib/contact';
+import { loadTurnstile } from './turnstile';
 
 // Contact notepad: soft key-tap sounds (Web Audio, no files), mute switch, and sending.
 // Sending uses the Worker + Turnstile when a site key is set, otherwise it opens the visitor's mail app.
@@ -74,18 +75,6 @@ function chime() {
     o.start(t + at);
     o.stop(t + at + 0.55);
   }
-}
-
-function loadTurnstile(): Promise<void> {
-  if ((window as any).turnstile) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error('turnstile'));
-    document.head.append(s);
-  });
 }
 
 export function initNotepad(form: HTMLFormElement) {

@@ -1,0 +1,72 @@
+---
+// "Ask GARV" button and chat panel, on every page. The chat code and Turnstile load on the first click only.
+import { contact } from '../data/contact';
+import { MAX_QUESTION } from '../lib/chat';
+---
+<button class="ask pill pill--ink" type="button" aria-haspopup="dialog" data-chat-open hidden><span class="dot" aria-hidden="true"></span>Ask GARV</button>
+
+<dialog class="chat" aria-labelledby="chat-title" data-chat data-endpoint="/api/chat" data-site-key={contact.turnstileSiteKey}>
+  <div class="top">
+    <h2 id="chat-title">GARV <span class="mono">AI assistant</span></h2>
+    <button class="pill close" type="button" data-chat-close>Close</button>
+  </div>
+  <div class="log" role="log" aria-label="Chat with GARV" tabindex="0" data-lenis-prevent data-chat-log>
+    <p class="msg garv">Hi, I'm GARV. Ask me about Garvit's projects, experience or skills.</p>
+  </div>
+  <form>
+    <div data-turnstile></div>
+    <div class="field">
+      <label class="sr-only" for="chat-input">Your question</label>
+      <textarea id="chat-input" rows="1" maxlength={MAX_QUESTION} placeholder="Ask a question" enterkeyhint="send" required></textarea>
+      <button class="pill pill--ink" type="submit">Send</button>
+    </div>
+    <p class="hint">AI answers can be wrong.</p>
+  </form>
+</dialog>
+
+<style>
+  /* Below the header (30) and the open menu (40), so the menu covers both. */
+  .ask, .chat { position: fixed; z-index: 20; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .ask { padding: 0.95rem 1.25rem; box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5); }
+  .ask[hidden] { display: none; }
+  .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent-fill); }
+
+  .chat { left: auto; width: min(24rem, calc(100vw - 2rem)); height: min(34rem, calc(100dvh - 6rem)); margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground); color: var(--body); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5); overflow: hidden; }
+  .chat[open] { display: flex; flex-direction: column; animation: chat-in 0.25s var(--ease-out); }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0.75rem 0.75rem 1.1rem; border-bottom: 1px solid var(--line); }
+  h2 { margin: 0; font-size: 1.1rem; letter-spacing: -0.01em; }
+  h2 .mono { margin-left: 0.35rem; font-weight: 400; }
+  .close { padding: 0.5rem 0.8rem; }
+
+  .log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem; }
+  .log:focus-visible { outline-offset: -3px; }
+  .log :global(.msg) { max-width: 88%; margin: 0; padding: 0.6rem 0.85rem; border-radius: 1rem; font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .log :global(.garv) { align-self: flex-start; background: var(--s2); color: var(--ink); border-bottom-left-radius: 0.3rem; }
+  .log :global(.you) { align-self: flex-end; background: var(--ink); color: var(--ground); border-bottom-right-radius: 0.3rem; }
+  .log :global(.note) { align-self: flex-start; padding-inline: 0.25rem; color: var(--muted); }
+  .log :global(.thinking)::after { content: '…'; animation: chat-wait 1.2s ease-in-out infinite; }
+
+  form { padding: 0.75rem 0.75rem 0.6rem; border-top: 1px solid var(--line); }
+  .field { display: flex; align-items: flex-end; gap: 0.5rem; }
+  /* 16px or more, so iPhones do not zoom in on focus. */
+  textarea { flex: 1; min-width: 0; max-height: 7rem; field-sizing: content; resize: none; padding: 0.55rem 0.9rem; border: 1px solid var(--line); border-radius: 1.3rem; background: var(--s1); color: var(--ink); font: 400 1rem/1.4 var(--font-sans); }
+  textarea::placeholder { color: var(--muted); }
+  .field .pill { padding: 0.9rem 1.1rem; }
+  .field .pill:disabled { opacity: 0.5; cursor: default; }
+  .hint { margin: 0.45rem 0 0; text-align: center; font-size: 0.75rem; line-height: 1.4; color: var(--muted); }
+
+  @keyframes chat-in { from { opacity: 0; transform: translateY(0.75rem) scale(0.98); } }
+  @keyframes chat-wait { 50% { opacity: 0.2; } }
+  @media print { .ask, .chat { display: none !important; } }
+</style>
+
+<script>
+  const opener = document.querySelector<HTMLButtonElement>('[data-chat-open]')!;
+  const panel = document.querySelector<HTMLDialogElement>('[data-chat]')!;
+  let open: Promise<() => void> | undefined;
+  opener.hidden = false; // no button without JS
+  opener.addEventListener('click', async () => {
+    open ??= import('../scripts/chat').then(({ initChat }) => initChat(panel, opener));
+    try { (await open)(); } catch { open = undefined; location.hash = 'contact'; } // chat code did not load: show the notepad
+  });
+</script>

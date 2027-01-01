@@ -1,35 +1,21 @@
-// Serves the static site and one endpoint: POST /api/contact (the notepad).
+// Serves the static site and two endpoints: POST /api/contact (the notepad) and POST /api/chat (GARV, see chat.ts).
 // Mail goes out through Cloudflare Email Routing (send_email binding) to the verified address only.
-// Every message must pass Cloudflare Turnstile. With no Turnstile secret set, the endpoint sends nothing.
+// Every message must pass Cloudflare Turnstile. With no Turnstile secret set, neither endpoint does anything.
 import { EmailMessage } from 'cloudflare:email';
 import { buildEmail, checkContact } from '../src/lib/contact';
+import { chat, type ChatEnv } from './chat';
+import { json, passesTurnstile, refuse } from './http';
 
-interface Env {
+interface Env extends ChatEnv {
   ASSETS: Fetcher;
   CONTACT: SendEmail;
   CONTACT_FROM: string;
   CONTACT_TO: string;
-  TURNSTILE_SECRET?: string;
-}
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
-
-async function passesTurnstile(token: string, secret: string, ip: string | null): Promise<boolean> {
-  const form = new FormData();
-  form.append('secret', secret);
-  form.append('response', token);
-  if (ip) form.append('remoteip', ip);
-  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
-  const out = (await res.json()) as { success?: boolean };
-  return out.success === true;
 }
 
 async function contact(req: Request, env: Env): Promise<Response> {
-  const url = new URL(req.url);
-  if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405);
-  if (req.headers.get('origin') !== url.origin) return json({ error: 'Not allowed.' }, 403);
-  if (Number(req.headers.get('content-length') ?? 0) > 20_000) return json({ error: 'Too long.' }, 413);
+  const refused = refuse(req);
+  if (refused) return refused;
   if (!env.TURNSTILE_SECRET) return json({ error: 'Sending is not set up yet. Please email me directly.' }, 503);
 
   let body: Record<string, unknown>;
@@ -50,7 +36,9 @@ async function contact(req: Request, env: Env): Promise<Response> {
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
-    if (new URL(req.url).pathname === '/api/contact') return contact(req, env);
+    const { pathname } = new URL(req.url);
+    if (pathname === '/api/contact') return contact(req, env);
+    if (pathname === '/api/chat') return chat(req, env);
     return env.ASSETS.fetch(req);
   },
 };

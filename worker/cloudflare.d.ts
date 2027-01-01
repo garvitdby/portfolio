@@ -12,3 +12,11 @@ interface SendEmail {
 interface Fetcher {
   fetch(request: Request): Promise<Response>;
 }
+
+interface Ai {
+  run(model: string, input: object): Promise<{ choices: { message: { content: string | null } }[] }>;
+}
+
+interface RateLimit {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
+}
