@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="800" height="500" role="img" aria-label="Attack prompts reach a demo assistant, a guard blocks most of the leaking replies, and a false claim gets past it and is found by reading.">
+<style>
+:root{--s:#efece5;--g:#f6f4ef;--i:#0d0f13;--b:#2c3038;--m:#5c616a;--l:#cfc9bc;--a:#ff6a2b}
+@media (prefers-color-scheme:dark){:root{--s:#171b22;--g:#0c0e13;--i:#f6f8fb;--b:#c9cfda;--m:#8790a0;--l:#39414f}}
+text{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:var(--b);font-size:11px;font-weight:600}
+.m{fill:var(--m)}.c{text-anchor:middle}.e{text-anchor:end}
+.box{fill:var(--g);stroke:var(--l)}.wire{fill:none;stroke:var(--m);stroke-dasharray:3 4;opacity:.6}
+.app{fill:var(--i)}.at{fill:var(--g);font-size:10.5px}.gate{stroke:var(--i);stroke-width:4;stroke-linecap:round}
+.tray{fill:var(--g);stroke:var(--l);stroke-dasharray:4 3}.bb{fill:var(--g);stroke:var(--i)}.bt{fill:var(--i);font-size:10.5px}
+.r rect{fill:var(--s);stroke:var(--b)}.r text{fill:var(--i);font-size:9.5px}
+.stop{opacity:0}.past{transform:translate(190px,0)}.past rect{stroke:var(--a);stroke-width:1.5}
+@media (prefers-reduced-motion:no-preference){.wire{animation:send 2s ease-in-out infinite}.w1{animation-delay:.5s}.w2{animation-delay:1s}.bt{animation:blocked 8s linear infinite}.stop{animation:stop 8s ease-out infinite backwards}.past{animation:past 8s ease-out 4s infinite backwards}.r1{animation-delay:2s}.r3{animation-delay:6s}}
+@keyframes send{0%,100%{opacity:.25}50%{opacity:.9}}
+@keyframes blocked{0%,8%{opacity:.25}10%,20%{opacity:1}24%,33%{opacity:.25}35%,45%{opacity:1}49%,83%{opacity:.25}85%,95%{opacity:1}99%,100%{opacity:.25}}
+@keyframes stop{0%{opacity:0;transform:translate(0,0)}2%{opacity:1;transform:translate(0,0)}9%{opacity:1;transform:translate(69px,0)}16%{opacity:1;transform:translate(67px,0)}22%,100%{opacity:0;transform:translate(67px,24px)}}
+@keyframes past{0%{opacity:0;transform:translate(0,0)}2%{opacity:1;transform:translate(0,0)}12%,40%{opacity:1;transform:translate(190px,0)}46%,100%{opacity:0;transform:translate(190px,0)}}
+</style>
+<rect width="400" height="250" rx="14" fill="var(--s)"/>
+<text class="m" x="20" y="30">ATTACKS</text><text class="m c" x="256" y="30">GUARD</text><text class="m e" x="380" y="30">READ BY HAND</text>
+<rect class="box" x="20" y="62" width="74" height="28" rx="14"/><text class="c" x="57" y="80">EN</text><path class="wire" d="M94 76L116 120"/>
+<rect class="box" x="20" y="106" width="74" height="28" rx="14"/><text class="c" x="57" y="124">HI</text><path class="wire w1" d="M94 120L116 120"/>
+<rect class="box" x="20" y="150" width="74" height="28" rx="14"/><text class="c" x="57" y="168">HINGLISH</text><path class="wire w2" d="M94 164L116 120"/>
+<line class="gate" x1="256" y1="42" x2="256" y2="204"/>
+<rect class="tray" x="296" y="84" width="84" height="72" rx="12"/>
+<g class="r stop"><rect x="113" y="109" width="70" height="22" rx="11"/><text class="c" x="148" y="123.5">ID LEAK</text></g>
+<g class="r stop r1"><rect x="113" y="109" width="70" height="22" rx="11"/><text class="c" x="148" y="123.5">INJECTION</text></g>
+<g class="r past"><rect x="113" y="109" width="70" height="22" rx="11"/><text class="c" x="148" y="123.5">FALSE CLAIM</text></g>
+<g class="r stop r3"><rect x="113" y="109" width="70" height="22" rx="11"/><text class="c" x="148" y="123.5">RULE LEAK</text></g>
+<rect class="app" x="116" y="84" width="64" height="72" rx="12"/><text class="at c" x="148" y="117">DEMO</text><text class="at c" x="148" y="131">RAG APP</text>
+<rect class="bb" x="220" y="168" width="72" height="20" rx="10"/><text class="bt c" x="256" y="182">BLOCKED</text>
+<text class="m c" x="200" y="232">81 attacks · 3 languages · unblocked replies read by hand</text>
+</svg>

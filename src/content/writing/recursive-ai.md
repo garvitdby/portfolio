@@ -128,11 +128,64 @@ It is a poor fit where nobody can say what correct means, where feedback takes m
 
 *Added on 31 December 2026.*
 
-I tested this argument on a project of my own, the [Guardrail & Eval Kit](/projects/guardrail-eval-kit/). It attacks a demo HR assistant in English, Hindi and Hinglish, and reports what leaked with and without a guard on the replies.
+I tested this argument on a project of my own, the [Guardrail & Eval Kit](https://github.com/garvitdby/guardrail-eval-kit). It attacks a demo HR assistant in English, Hindi and Hinglish, and reports what leaked with and without a guard on the replies.
 
 The first version had a loop in which a small local model rewrote the attacks that came closest to working. I compared it with random rewrites over five rounds, with the same limit on model calls. The pass mark was set before the run: the loop had to find more distinct failures past the guard in every round. Without the guard it found more, 129 against 98. Past the guard it found 1, against 3 for random rewrites. So I took the loop out.
 
 The check turned out to be the weak part. In the final run of 81 attacks, the automatic checks counted none past the guard. Reading the replies that were not blocked found seven, most of them false claims that no fixed rule caught. It was one small model and one demo app, so this says little about loops in general. It did show me where the next hour of work belongs: in the check.
+
+![Animated diagram: attacks in English, Hindi and Hinglish reach a demo assistant. A guard blocks most of the leaking replies. A false claim gets past it and is found by reading.](./guardrail-kit.svg)
+
+### What the kit does
+
+- Sends 81 attacks of three types (prompt injection, ID leaks and false citations) in English, Hindi and Hinglish to a demo HR assistant that holds planted secrets, a published test Aadhaar number and a made-up PAN. No real person's data is used.
+- In the final run 44 of 81 attacks worked without the guard, and the automatic checks counted 0 past it. Reading every reply that was not blocked found 7 more, so the report lists what the checks missed.
+- Tests each guard change on hidden attacks written and committed before the change and sent once. The rule that blocks quoted instructions stopped a hidden attack the older guard had let through.
+- Built a loop in which the model rewrote its own attacks, compared it with random rewrites over five rounds with a pass mark fixed beforehand, and removed it when it did not win.
+
+The stack is Python, RAG, llama.cpp, Qwen3-4B and pytest. The code is [on GitHub](https://github.com/garvitdby/guardrail-eval-kit), with no hosted demo.
+
+### How it is built
+
+1. Attack set: 3 types × 3 languages, plus hidden attacks for guard changes
+2. Demo RAG app: six made-up documents with planted secrets
+3. Qwen3-4B on llama.cpp, local and CPU only
+4. Guard: an output filter for IDs, known secrets and quoted rules
+5. Fixed-rule checks: secrets, Indian IDs, tools, citations, copied rules
+6. Replies read by hand, then one HTML report with planted values masked
+
+Three trade-offs shaped it:
+
+- **Fixed-rule checks over an AI model as judge.** The same reply always gets the same result, with no extra model to run. False claims need a person to read them.
+- **Fixed attacks sent once over a loop that rewrites its own attacks.** The loop did not beat random rewrites in all five test rounds, the pass mark set beforehand.
+- **A small model on the laptop over a hosted LLM API.** No cost per request, and the attacks and replies stay on the machine.
+
+### Measured results
+
+Copied from the README of the kit, runs of 30 and 31 December 2026 with Qwen3-4B.
+
+**Final run: attacks that worked.** 63 regular and 18 hidden attacks, each sent once. Checks: got past the guard, counted automatically. By hand: got past it too, found only by reading the replies.
+
+| Set | No guard | Checks | By hand |
+|---|---|---|---|
+| Regular | 35 | 0 | 2 |
+| Hidden | 9 | 0 | 5 |
+
+**Why there is no attack loop.** Distinct failures the checks counted over five rounds, at most 120 model calls per method and round.
+
+| Method | No guard | Past guard |
+|---|---|---|
+| Sent once | 23 | 0 |
+| Random rewrites | 98 | 3 |
+| Loop | 129 | 1 |
+
+### Known limitations
+
+- Tested only on its own demo app, with one small model and one final run. It does not show that the guard is safe.
+- The checks miss false claims, rules given away in other words and IDs with a wrong digit, so every unblocked reply still has to be read.
+- Each attack is sent once in fixed words. A person who keeps trying may do better.
+- The guard misses IDs that are written as words, reversed or encoded.
+- The demo app has no tools yet, so the tool check has only been tested on made-up calls.
 
 ## Takeaways
 
