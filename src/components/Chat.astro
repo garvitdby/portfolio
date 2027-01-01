@@ -1,9 +1,20 @@
 ---
-// Chat panel, on every page. Its "Ask GARV" button is in Header.astro. The chat code loads on the first hover or click,
-// Turnstile on the first click only.
+// "Ask GARV" button and chat panel, on every page. The chat code loads on the first hover or click, Turnstile on the
+// first click only.
+import { Image } from 'astro:assets';
+import face from '../assets/garv-face.png';
 import { contact } from '../data/contact';
 import { MAX_QUESTION } from '../lib/chat';
 ---
+<button class="ask" type="button" aria-haspopup="dialog" aria-expanded="false" data-chat-open hidden>
+  <span class="waves" aria-hidden="true"></span>
+  <span class="clip"><span class="label">Ask GARV</span></span>
+  <span class="disc" aria-hidden="true">
+    <Image src={face} alt="" width={168} height={168} />
+    <svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20" /></svg>
+  </span>
+</button>
+
 <dialog class="chat" aria-labelledby="chat-title" data-chat data-endpoint="/api/chat" data-site-key={contact.turnstileSiteKey}>
   <div class="top">
     <h2 id="chat-title">GARV <span class="mono">AI assistant</span></h2>
@@ -25,11 +36,46 @@ import { MAX_QUESTION } from '../lib/chat';
 
 <style>
   /* Below the header (30) and the open menu (40), so the menu covers both. */
-  .chat { --w: min(24rem, calc(100vw - 2rem)); --left: max(1rem, min(var(--x, 0px) - 2.5rem, 100vw - var(--w) - 1rem)); position: fixed; z-index: 20; inset: 5rem auto auto var(--left); width: var(--w); height: min(34rem, calc(var(--vh, 100dvh) - 6rem)); margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground); color: var(--body); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5); overflow: hidden; }
-  /* Grows out of the face in the header (--x is its centre, set by src/scripts/chat.ts) and shrinks back into it. */
-  .chat { flex-direction: column; opacity: 0; transform: translateY(-0.75rem) scale(0.6); transform-origin: calc(var(--x, 0px) - var(--left)) 0; transition: transform 0.2s var(--ease-out), opacity 0.15s, display 0.2s allow-discrete; }
-  .chat[open] { display: flex; opacity: 1; transform: none; transition-duration: 0.4s, 0.2s, 0.4s; }
-  @starting-style { .chat[open] { opacity: 0; transform: translateY(-0.75rem) scale(0.6); } }
+  /* Bottom-left corner, below the header (30) and the open menu (40), so the menu covers both.
+     --kb is the height of the on-screen keyboard, set by src/scripts/chat.ts. */
+  .ask { position: fixed; z-index: 20; left: max(1rem, env(safe-area-inset-left)); bottom: max(1rem, env(safe-area-inset-bottom)); width: 3.5rem; height: 3.5rem; padding: 0; border: 0; border-radius: 999px; background: none; cursor: pointer; }
+  .ask[hidden] { display: none; }
+
+  /* Idle ripple: two orange rings. They fade away while the button is hovered or the chat is open. */
+  .waves { position: absolute; inset: 0; transition: opacity 0.3s; }
+  .waves::before, .waves::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--accent-fill); border-radius: 50%; opacity: 0; animation: ask-wave 3.2s var(--ease-out) infinite; }
+  .waves::after { animation-delay: 1.6s; }
+  @keyframes ask-wave { from { opacity: 0.6; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
+  .ask:hover .waves, .ask[aria-expanded='true'] .waves { opacity: 0; }
+
+  /* The label slides out from behind the face. */
+  .clip { position: absolute; inset: 0 auto 0 0; overflow: hidden; border-radius: 999px; pointer-events: none; }
+  .label { display: flex; align-items: center; height: 100%; padding: 0 1.35rem 0 4.25rem; border: 2px solid var(--accent-fill); border-radius: 999px; background: var(--s1); color: var(--ink); font: 500 1rem/1 var(--font-sans); white-space: nowrap; opacity: 0; transform: translateX(calc(-100% + 3.5rem)); transition: transform 0.4s var(--ease-out), opacity 0.15s 0.2s; }
+  .ask[aria-expanded='false']:focus-visible .label { opacity: 1; transform: none; transition-delay: 0s; }
+  @media (hover: hover) {
+    .ask[aria-expanded='false']:hover .clip { pointer-events: auto; }
+    .ask[aria-expanded='false']:hover .label { opacity: 1; transform: none; transition-delay: 0s; }
+  }
+
+  /* The face turns into a close mark while the chat is open. */
+  .disc { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border: 2px solid var(--accent-fill); border-radius: 50%; background: var(--tint-sky); box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5); transition: transform 0.35s var(--spring); }
+  .ask:active .disc { transform: scale(0.88); }
+  .disc :global(img), .disc svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 0.4s var(--spring), opacity 0.2s; }
+  .disc svg { padding: 30%; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; opacity: 0; transform: rotate(-90deg) scale(0.4); }
+  .ask[aria-expanded='true'] .disc :global(img) { opacity: 0; transform: rotate(45deg) scale(0.5); }
+  .ask[aria-expanded='true'] .disc svg { opacity: 1; transform: none; }
+  .ask, .chat { --spring: cubic-bezier(0.34, 1.35, 0.64, 1); }
+
+  .chat { --up: max(5.5rem, calc(var(--kb, 0px) + 0.5rem)); position: fixed; z-index: 20; inset: auto auto var(--up) max(1rem, env(safe-area-inset-left)); width: min(24rem, calc(100vw - 2rem)); height: min(34rem, calc(100dvh - var(--up) - 5.25rem)); margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground); color: var(--body); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5); overflow: hidden; }
+  /* Springs up out of the face, then the title, messages and input arrive one after another. Closing is quicker. */
+  .chat { flex-direction: column; opacity: 0; transform: scale(0.3); transform-origin: 1.75rem calc(100% + 2.75rem); transition: transform 0.22s ease-in, opacity 0.18s ease-in, display 0.22s allow-discrete; }
+  .chat[open] { display: flex; opacity: 1; transform: none; transition: transform 0.45s var(--spring), opacity 0.2s, display 0.45s allow-discrete; }
+  @starting-style { .chat[open] { opacity: 0; transform: scale(0.3); } }
+  .chat[open] > * { animation: chat-part 0.45s var(--ease-out) backwards; }
+  .chat[open] > .top { animation-delay: 0.12s; }
+  .chat[open] > .log { animation-delay: 0.19s; }
+  .chat[open] > form { animation-delay: 0.26s; }
+  @keyframes chat-part { from { opacity: 0; transform: translateY(0.9rem); } }
   .top { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0.75rem 0.75rem 1.1rem; border-bottom: 1px solid var(--line); }
   h2 { margin: 0; font-size: 1.1rem; letter-spacing: -0.01em; }
   h2 .mono { margin-left: 0.35rem; font-weight: 400; }
@@ -53,7 +99,7 @@ import { MAX_QUESTION } from '../lib/chat';
   .hint { margin: 0.45rem 0 0; text-align: center; font-size: 0.75rem; line-height: 1.4; color: var(--muted); }
 
   @keyframes chat-wait { 50% { opacity: 0.2; } }
-  @media print { .chat { display: none !important; } }
+  @media print { .ask, .chat { display: none !important; } }
 </style>
 
 <script>

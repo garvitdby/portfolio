@@ -126,13 +126,14 @@ export function initChat(panel: HTMLDialogElement, opener: HTMLButtonElement): (
 
   // Keep the input above the on-screen keyboard.
   const view = window.visualViewport;
-  const fit = () => { if (view && view.scale === 1) panel.style.setProperty('--vh', `${view.height}px`); };
+  const fit = () => {
+    if (view && view.scale === 1) panel.style.setProperty('--kb', `${Math.max(0, innerHeight - view.height - view.offsetTop)}px`);
+  };
   view?.addEventListener('resize', fit);
+  view?.addEventListener('scroll', fit);
 
   return () => {
     if (panel.open) return panel.close();
-    const face = opener.getBoundingClientRect();
-    panel.style.setProperty('--x', `${face.left + opener.offsetWidth / 2}px`);
     fit();
     panel.show();
     opener.setAttribute('aria-expanded', 'true');
