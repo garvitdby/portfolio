@@ -1,0 +1,74 @@
+---
+// Listings from three sites merge into one event, then people going to it fill a circle of six and the chat opens.
+const sources = ['LUMA', 'MEETUP', 'ALLEVENTS'];
+const C = { x: 302, y: 118, r: 58 };
+const people = Array.from({ length: 6 }, (_, i) => {
+  const a = (-90 + i * 60) * (Math.PI / 180);
+  return { x: +(C.x + C.r * Math.cos(a)).toFixed(1), y: +(C.y + C.r * Math.sin(a)).toFixed(1) };
+});
+---
+<svg class="scene-svg" viewBox="0 0 400 250" role="img" aria-label="Animation: the same event listed on Luma, Meetup and AllEvents merges into one listing, then six people who are going fill a circle and its chat opens.">
+  {sources.map((s, i) => (
+    <g class="src" style={`--i:${i}`}>
+      <rect x="20" y={24 + i * 34} width="92" height="24" rx="12" />
+      <text x="66" y={39.5 + i * 34} text-anchor="middle">{s}</text>
+    </g>
+  ))}
+  <path class="wire" d="M66 116 V140" />
+
+  <g class="event">
+    <rect class="panel" x="20" y="140" width="164" height="76" rx="12" />
+    <rect class="date" x="32" y="152" width="34" height="34" rx="8" />
+    <text class="day" x="49" y="174" text-anchor="middle">SAT</text>
+    <rect class="bar" x="76" y="156" width="92" height="6" rx="3" />
+    <rect class="bar dim" x="76" y="169" width="64" height="4" rx="2" />
+    <text class="lbl" x="32" y="204">ONE LISTING</text>
+  </g>
+  <path class="wire" d="M184 178 C 214 178, 214 118, 236 118" />
+
+  <circle class="ring" cx={C.x} cy={C.y} r={C.r} />
+  <text class="lbl" x={C.x} y={C.y - 4} text-anchor="middle">YOUR CIRCLE</text>
+  <text class="cap" x={C.x} y={C.y + 12} text-anchor="middle">up to 6</text>
+  {people.map((p, i) => (
+    <g class="person" style={`--i:${i}; --dx:${(184 - p.x).toFixed(1)}px; --dy:${(178 - p.y).toFixed(1)}px`}>
+      <circle class:list={['face', { you: i === 0 }]} cx={p.x} cy={p.y} r="13" />
+      <circle class="head" cx={p.x} cy={p.y - 3} r="3.6" />
+      <path class="body" d={`M${p.x - 6} ${p.y + 7.5} a6 6 0 0 1 12 0`} />
+    </g>
+  ))}
+
+  <g class="chat"><rect x="242" y="204" width="120" height="26" rx="13" /><circle cx="258" cy="217" r="3.5" /><text x="269" y="220.5">CHAT IS OPEN</text></g>
+</svg>
+
+<style>
+  .panel { fill: var(--ground); stroke: var(--line); }
+  .lbl { font: 600 9px var(--font-mono); fill: var(--muted); letter-spacing: 0.08em; }
+  .cap { font: 500 10px var(--font-mono); fill: var(--body); }
+  .bar { fill: var(--body); opacity: 0.55; }
+  .bar.dim { fill: var(--muted); opacity: 0.4; }
+  .wire { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.7; }
+  .date { fill: var(--ink); }
+  .day { font: 700 10px var(--font-mono); fill: var(--ground); letter-spacing: 0.06em; }
+  .ring { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.7; }
+
+  /* One 9 s loop: each source drops into the listing, people join one by one, then the chat opens. */
+  .src rect { fill: var(--s1); stroke: var(--line); }
+  .src text { font: 600 9px var(--font-mono); fill: var(--body); letter-spacing: 0.08em; }
+  .src { animation: nudge 9s var(--ease-out) calc(var(--i) * 0.35s) infinite; }
+  @keyframes nudge { 0%, 3%, 14%, 100% { transform: none; } 7% { transform: translateY(6px); } }
+  .event { transform-box: fill-box; transform-origin: center; animation: land 9s var(--ease-out) infinite; }
+  @keyframes land { 0%, 13%, 22%, 100% { transform: scale(1); } 17% { transform: scale(1.035); } }
+  .face { fill: var(--ground); stroke: var(--body); stroke-width: 1.2; }
+  .face.you { fill: var(--accent-fill); stroke: var(--accent-fill); }
+  .head { fill: var(--body); }
+  .body { fill: var(--body); }
+  .you ~ .head, .you ~ .body { fill: var(--on-accent); }
+  .person { opacity: 0; animation: join 9s var(--ease-out) calc(var(--i) * 0.45s) infinite backwards; }
+  @keyframes join { 0%, 18% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); } 20% { opacity: 1; } 27%, 64% { opacity: 1; transform: none; } 69%, 100% { opacity: 0; transform: none; } }
+  .chat rect { fill: var(--ink); }
+  .chat text { font: 700 9px var(--font-mono); fill: var(--ground); letter-spacing: 0.08em; }
+  .chat circle { fill: var(--accent-fill); }
+  .chat { opacity: 0; animation: chat 9s var(--ease-out) infinite; }
+  @keyframes chat { 0%, 56% { opacity: 0; transform: translateY(8px); } 61%, 88% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .person, .chat { opacity: 1; } } /* the finished picture, no motion */
+</style>

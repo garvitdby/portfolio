@@ -17,6 +17,7 @@ const otherNames: Record<string, string[]> = {
   paperstocks: ['paper stocks'],
   cryptocop: ['crypto cop'],
   trinetra: ['tri netra'],
+  eventhub: ['event hub'],
   mailmind: ['mail mind'],
   spamurai: ['spam classifier'],
   swipewise: ['swipe wise'],
