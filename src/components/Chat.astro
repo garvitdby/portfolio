@@ -1,10 +1,9 @@
 ---
-// "Ask GARV" button and chat panel, on every page. The chat code and Turnstile load on the first click only.
+// Chat panel, on every page. Its "Ask GARV" button is in Header.astro. The chat code loads on the first hover or click,
+// Turnstile on the first click only.
 import { contact } from '../data/contact';
 import { MAX_QUESTION } from '../lib/chat';
 ---
-<button class="ask pill pill--ink" type="button" aria-haspopup="dialog" data-chat-open hidden><span class="dot" aria-hidden="true"></span>Ask GARV</button>
-
 <dialog class="chat" aria-labelledby="chat-title" data-chat data-endpoint="/api/chat" data-site-key={contact.turnstileSiteKey}>
   <div class="top">
     <h2 id="chat-title">GARV <span class="mono">AI assistant</span></h2>
@@ -26,13 +25,11 @@ import { MAX_QUESTION } from '../lib/chat';
 
 <style>
   /* Below the header (30) and the open menu (40), so the menu covers both. */
-  .ask, .chat { position: fixed; z-index: 20; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); }
-  .ask { padding: 0.95rem 1.25rem; box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5); }
-  .ask[hidden] { display: none; }
-  .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent-fill); }
-
-  .chat { left: auto; width: min(24rem, calc(100vw - 2rem)); height: min(34rem, calc(100dvh - 6rem)); margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground); color: var(--body); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5); overflow: hidden; }
-  .chat[open] { display: flex; flex-direction: column; animation: chat-in 0.25s var(--ease-out); }
+  .chat { --w: min(24rem, calc(100vw - 2rem)); --left: max(1rem, min(var(--x, 0px) - 2.5rem, 100vw - var(--w) - 1rem)); position: fixed; z-index: 20; inset: 5rem auto auto var(--left); width: var(--w); height: min(34rem, calc(var(--vh, 100dvh) - 6rem)); margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground); color: var(--body); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5); overflow: hidden; }
+  /* Grows out of the face in the header (--x is its centre, set by src/scripts/chat.ts) and shrinks back into it. */
+  .chat { flex-direction: column; opacity: 0; transform: translateY(-0.75rem) scale(0.6); transform-origin: calc(var(--x, 0px) - var(--left)) 0; transition: transform 0.2s var(--ease-out), opacity 0.15s, display 0.2s allow-discrete; }
+  .chat[open] { display: flex; opacity: 1; transform: none; transition-duration: 0.4s, 0.2s, 0.4s; }
+  @starting-style { .chat[open] { opacity: 0; transform: translateY(-0.75rem) scale(0.6); } }
   .top { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0.75rem 0.75rem 1.1rem; border-bottom: 1px solid var(--line); }
   h2 { margin: 0; font-size: 1.1rem; letter-spacing: -0.01em; }
   h2 .mono { margin-left: 0.35rem; font-weight: 400; }
@@ -55,9 +52,8 @@ import { MAX_QUESTION } from '../lib/chat';
   .field .pill:disabled { opacity: 0.5; cursor: default; }
   .hint { margin: 0.45rem 0 0; text-align: center; font-size: 0.75rem; line-height: 1.4; color: var(--muted); }
 
-  @keyframes chat-in { from { opacity: 0; transform: translateY(0.75rem) scale(0.98); } }
   @keyframes chat-wait { 50% { opacity: 0.2; } }
-  @media print { .ask, .chat { display: none !important; } }
+  @media print { .chat { display: none !important; } }
 </style>
 
 <script>
@@ -65,8 +61,9 @@ import { MAX_QUESTION } from '../lib/chat';
   const panel = document.querySelector<HTMLDialogElement>('[data-chat]')!;
   let open: Promise<() => void> | undefined;
   opener.hidden = false; // no button without JS
+  const load = () => (open ??= import('../scripts/chat').then(({ initChat }) => initChat(panel, opener)));
+  opener.addEventListener('pointerenter', () => { load().catch(() => { open = undefined; }); }, { once: true }); // ready by the click
   opener.addEventListener('click', async () => {
-    open ??= import('../scripts/chat').then(({ initChat }) => initChat(panel, opener));
-    try { (await open)(); } catch { open = undefined; location.hash = 'contact'; } // chat code did not load: show the notepad
+    try { (await load())(); } catch { open = undefined; location.hash = 'contact'; } // chat code did not load: show the notepad
   });
 </script>

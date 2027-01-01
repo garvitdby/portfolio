@@ -1,7 +1,7 @@
 import { linkParts, MAX_TURNS, type ChatMessage } from '../lib/chat';
 import { loadTurnstile } from './turnstile';
 
-// GARV chat panel. Loaded on the first click of the button. The chat lives in this page only and is never stored.
+// GARV chat panel. Loaded on the first hover or click of the button. The chat lives in this page only and is never stored.
 
 const OFFLINE = 'GARV is offline right now.';
 const HUMAN = 'Could not check that you are human. Please try again.';
@@ -11,7 +11,7 @@ class ChatError extends Error {
   constructor(message: string, readonly notepad = false) { super(message); }
 }
 
-/** Returns the function that opens the panel. */
+/** Returns the function that opens the panel, or closes it when it is open. */
 export function initChat(panel: HTMLDialogElement, opener: HTMLButtonElement): () => void {
   const log = panel.querySelector<HTMLElement>('[data-chat-log]')!;
   const form = panel.querySelector<HTMLFormElement>('form')!;
@@ -122,11 +122,20 @@ export function initChat(panel: HTMLDialogElement, opener: HTMLButtonElement): (
 
   panel.querySelector('[data-chat-close]')!.addEventListener('click', () => panel.close());
   panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); panel.close(); } });
-  panel.addEventListener('close', () => { opener.hidden = false; opener.focus({ preventScroll: true }); });
+  panel.addEventListener('close', () => { opener.setAttribute('aria-expanded', 'false'); opener.focus({ preventScroll: true }); });
+
+  // Keep the input above the on-screen keyboard.
+  const view = window.visualViewport;
+  const fit = () => { if (view && view.scale === 1) panel.style.setProperty('--vh', `${view.height}px`); };
+  view?.addEventListener('resize', fit);
 
   return () => {
+    if (panel.open) return panel.close();
+    const face = opener.getBoundingClientRect();
+    panel.style.setProperty('--x', `${face.left + opener.offsetWidth / 2}px`);
+    fit();
     panel.show();
-    opener.hidden = true;
+    opener.setAttribute('aria-expanded', 'true');
     input.focus({ preventScroll: true });
     prepare().catch(() => { /* tried again when a message is sent */ });
   };
