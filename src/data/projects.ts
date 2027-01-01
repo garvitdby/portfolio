@@ -260,7 +260,32 @@ const allProjects: Project[] = [
         'Astro site on Cloudflare Workers: events, map, circles and chat',
         'Web push alerts and daily Telegram posts',
       ],
-      tradeoffs: [], // none confirmed by the owner yet
+      tradeoffs: [
+        {
+          choice: 'Plain rules for matching people',
+          over: 'a machine learning model',
+          why: 'Most listings are little more than a title and there are few users yet, so a model would have little to learn from.',
+          confirmed: true,
+        },
+        {
+          choice: 'Reading schema.org event data',
+          over: 'a custom parser for each site',
+          why: 'A new source that publishes the same data needs no new code.',
+          confirmed: true,
+        },
+        {
+          choice: 'Counting places and joining a circle in one SQL statement',
+          over: 'checking first, then inserting',
+          why: "Two people joining at the same moment can't both take the last place.",
+          confirmed: true,
+        },
+        {
+          choice: 'Empty push notifications that fetch their text',
+          over: 'encrypted text inside each push',
+          why: 'Encryption cost about 1 ms of CPU per device, and the free plan allows 10 ms per scheduled run.',
+          confirmed: true,
+        },
+      ],
     },
     limitations: [
       'Circles are matched with plain rules, not machine learning.',
